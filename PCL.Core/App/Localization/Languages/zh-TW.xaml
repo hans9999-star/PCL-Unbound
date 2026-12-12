@@ -1062,6 +1062,20 @@
     <sys:String x:Key="Instance.Overall.Manage.RepairFiles">補全檔案</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.RepairFiles.ToolTip">校驗實例依賴檔案是否完整，並重新下載 Assets 索引與缺失、校驗失敗的檔案。&#xA;若遊戲缺失音效，請嘗試此項。</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.TestGame">測試遊戲</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Title">一鍵更新</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Idle">同時檢查 Mod 與材質包（資源包）的更新；遊戲本體落後時也會一併提示。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Scan">檢查更新</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Apply">立即更新全部</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Game">升級遊戲本體</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.GameTip">目前 {0}，最新正式版 {1}。Minecraft 無法原地升級，將跳轉到下載頁新建最新版本實例。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Scanning">正在檢查 Mod 與材質包…</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.ScanFailed">檢查失敗，請檢查網路後重試</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.ModsFound">{0} 個 Mod 可更新</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.PacksFound">{0} 個材質包可更新</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.NothingFound">Mod 與材質包均為最新</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.PartialFailed">部分內容檢查失敗；未發現可更新項</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Started">已開始更新，可在任務管理中查看進度</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Task">一鍵更新 Mod 與材質包</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">進階管理</sys:String>
 
     <!-- Instance.Overall.Repair -->

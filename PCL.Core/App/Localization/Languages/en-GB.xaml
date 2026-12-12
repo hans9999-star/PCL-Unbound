@@ -1062,6 +1062,20 @@
     <sys:String x:Key="Instance.Overall.Manage.RepairFiles">Repair files</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.RepairFiles.ToolTip">Check whether the dependencies of the instance are intact, and re-download the missing or corrupted index and assets files.&#xA;If you encounter missing sounds in game, try this option.</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.TestGame">Test game</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Title">Bulk Update</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Idle">Check mods and resource packs for updates at once; also flags when the base game is outdated.</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Scan">Check for Updates</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Apply">Update All Now</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Game">Upgrade Base Game</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.GameTip">Current {0}, latest release {1}. Minecraft cannot be upgraded in place; this opens the download page to create a new instance.</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Scanning">Checking mods and resource packs…</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.ScanFailed">Check failed, please verify your network and retry</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.ModsFound">{0} mod updates available</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.PacksFound">{0} resource pack updates available</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.NothingFound">Mods and resource packs are up to date</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.PartialFailed">Some checks failed; no updates found</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Started">Update started, check the task manager for progress</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Task">Bulk update mods and resource packs</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">Advanced options</sys:String>
 
     <!-- Instance.Overall.Repair -->

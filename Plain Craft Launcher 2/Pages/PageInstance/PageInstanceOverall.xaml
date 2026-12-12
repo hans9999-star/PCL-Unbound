@@ -102,6 +102,22 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Instance.Overall.BulkUpdate.Title}" x:Name="PanBulkUpdate">
+                <StackPanel Margin="25,40,25,15">
+                    <TextBlock x:Name="LabBulkUpdateHint" Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.75"
+                               Text="{DynamicResource Instance.Overall.BulkUpdate.Idle}" />
+                    <WrapPanel Margin="0,-5,-20,0">
+                        <local:MyButton x:Name="BtnBulkScan" Text="{DynamicResource Instance.Overall.BulkUpdate.Scan}" MinWidth="140" Padding="13,0"
+                                        Margin="0,7,20,0" Height="35" Click="BtnBulkScan_Click" />
+                        <local:MyButton x:Name="BtnBulkUpdate" Text="{DynamicResource Instance.Overall.BulkUpdate.Apply}" MinWidth="140" Padding="13,0"
+                                        Margin="0,7,20,0" Height="35" ColorType="Highlight" IsEnabled="False"
+                                        Click="BtnBulkUpdate_Click" />
+                        <local:MyButton x:Name="BtnGameUpdate" Text="{DynamicResource Instance.Overall.BulkUpdate.Game}" MinWidth="140" Padding="13,0"
+                                        Margin="0,7,20,0" Height="35" Visibility="Collapsed"
+                                        Click="BtnGameUpdate_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Instance.Overall.Manage.Title}" x:Name="PanManage">
                 <StackPanel Margin="25,40,25,15">
                     <WrapPanel Margin="0,-5,-20,7">

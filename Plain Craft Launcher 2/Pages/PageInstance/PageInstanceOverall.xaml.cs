@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -46,7 +46,124 @@ public partial class PageInstanceOverall
         BtnManageTest.Click += BtnManageTest_Click;
         BtnManageDelete.Click += BtnManageDelete_Click;
         BtnManagePatch.Click += BtnManagePatch_Click;
+        BtnBulkScan.Click += BtnBulkScan_Click;
+        BtnBulkUpdate.Click += BtnBulkUpdate_Click;
+        BtnGameUpdate.Click += BtnGameUpdate_Click;
     }
+
+    #region 一键更新
+
+    /// <summary>上一次批量扫描的结果（用于「立即更新」按钮）。</summary>
+    private ModBulkUpdate.ScanResult _bulkScanResult;
+
+    /// <summary>检查 Mod + 资源包的更新，并顺带探测游戏本体是否落后。</summary>
+    private void BtnBulkScan_Click(object sender, MouseButtonEventArgs e)
+    {
+        var instance = PageInstanceLeft.McInstance;
+        if (instance is null) return;
+
+        BtnBulkScan.IsEnabled = false;
+        BtnBulkUpdate.IsEnabled = false;
+        LabBulkUpdateHint.Text = Lang.Text("Instance.Overall.BulkUpdate.Scanning");
+
+        ModBase.RunInNewThread(() =>
+        {
+            ModBulkUpdate.ScanResult result;
+            string? latestRelease;
+            try
+            {
+                result = ModBulkUpdate.Scan(instance);
+                latestRelease = ModBulkUpdate.GetLatestReleaseVersion();
+            }
+            catch (Exception ex)
+            {
+                ModBase.Log(ex, "[BulkUpdate] 扫描失败", ModBase.LogLevel.Hint);
+                ModBase.RunInUi(() =>
+                {
+                    LabBulkUpdateHint.Text = Lang.Text("Instance.Overall.BulkUpdate.ScanFailed");
+                    BtnBulkScan.IsEnabled = true;
+                });
+                return;
+            }
+
+            var gameOutdated = ModBulkUpdate.IsGameOutdated(instance, latestRelease, out var currentVanilla);
+
+            ModBase.RunInUi(() =>
+            {
+                _bulkScanResult = result;
+
+                var parts = new List<string>();
+                if (result.Mods.Count > 0)
+                    parts.Add(Lang.Text("Instance.Overall.BulkUpdate.ModsFound", result.Mods.Count));
+                if (result.ResourcePacks.Count > 0)
+                    parts.Add(Lang.Text("Instance.Overall.BulkUpdate.PacksFound", result.ResourcePacks.Count));
+
+                if (parts.Count > 0)
+                {
+                    LabBulkUpdateHint.Text = string.Join("，", parts);
+                    BtnBulkUpdate.IsEnabled = true;
+                }
+                else
+                {
+                    LabBulkUpdateHint.Text = result.FailedKinds.Count > 0
+                        ? Lang.Text("Instance.Overall.BulkUpdate.PartialFailed")
+                        : Lang.Text("Instance.Overall.BulkUpdate.NothingFound");
+                    BtnBulkUpdate.IsEnabled = false;
+                }
+
+                // 游戏本体落后时给出升级入口（本体无法原地升级，只能新建最新版本实例）
+                if (gameOutdated)
+                {
+                    BtnGameUpdate.Visibility = Visibility.Visible;
+                    BtnGameUpdate.ToolTip = Lang.Text("Instance.Overall.BulkUpdate.GameTip",
+                        currentVanilla, latestRelease ?? "");
+                }
+                else
+                {
+                    BtnGameUpdate.Visibility = Visibility.Collapsed;
+                }
+
+                BtnBulkScan.IsEnabled = true;
+            });
+        }, "Bulk Update Scan", ThreadPriority.BelowNormal);
+    }
+
+    /// <summary>对扫描到的全部内容执行更新（Mod 与资源包合并为一个任务）。</summary>
+    private void BtnBulkUpdate_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (_bulkScanResult is null || _bulkScanResult.TotalCount == 0) return;
+
+        var all = _bulkScanResult.Mods.Concat(_bulkScanResult.ResourcePacks).ToList();
+
+        // 与单类更新一致的警告（首次或有较多条目时）
+        if (!States.Hint.UpdateMod || all.Count >= 15)
+        {
+            if (ModMain.MyMsgBox(
+                    Lang.Text("Instance.Resource.Update.Warning.Message"),
+                    Lang.Text("Instance.Resource.Update.Warning.Title"),
+                    Lang.Text("Instance.Resource.Update.Warning.Confirm"),
+                    Lang.Text("Common.Action.Cancel"), isWarn: true) != 1)
+                return;
+            States.Hint.UpdateMod = true;
+        }
+
+        ModBulkUpdate.Apply(all);
+        _bulkScanResult = null;
+        BtnBulkUpdate.IsEnabled = false;
+        LabBulkUpdateHint.Text = Lang.Text("Instance.Overall.BulkUpdate.Started");
+    }
+
+    /// <summary>
+    ///     游戏本体落后 → 跳到下载页安装最新版本。<br/>
+    ///     分支说明：Minecraft 客户端没有「原地升级」的概念，PCL 也没有该接口 ——
+    ///     正确做法是新建一个最新版本的实例（存档与配置可后续迁移），所以这里只做跳转。
+    /// </summary>
+    private void BtnGameUpdate_Click(object sender, MouseButtonEventArgs e)
+    {
+        ModMain.frmMain.PageChange(FormMain.PageType.Download, FormMain.PageSubType.DownloadInstall);
+    }
+
+    #endregion
 
     private void PageSetupLaunch_Loaded(object sender, RoutedEventArgs e)
     {
