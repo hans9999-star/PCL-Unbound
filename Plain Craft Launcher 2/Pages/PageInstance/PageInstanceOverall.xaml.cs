@@ -69,11 +69,9 @@ public partial class PageInstanceOverall
         ModBase.RunInNewThread(() =>
         {
             ModBulkUpdate.ScanResult result;
-            string? latestRelease;
             try
             {
                 result = ModBulkUpdate.Scan(instance);
-                latestRelease = ModBulkUpdate.GetLatestReleaseVersion();
             }
             catch (Exception ex)
             {
@@ -85,8 +83,6 @@ public partial class PageInstanceOverall
                 });
                 return;
             }
-
-            var gameOutdated = ModBulkUpdate.IsGameOutdated(instance, latestRelease, out var currentVanilla);
 
             ModBase.RunInUi(() =>
             {
@@ -109,18 +105,6 @@ public partial class PageInstanceOverall
                         ? Lang.Text("Instance.Overall.BulkUpdate.PartialFailed")
                         : Lang.Text("Instance.Overall.BulkUpdate.NothingFound");
                     BtnBulkUpdate.IsEnabled = false;
-                }
-
-                // 游戏本体落后时给出升级入口（本体无法原地升级，只能新建最新版本实例）
-                if (gameOutdated)
-                {
-                    BtnGameUpdate.Visibility = Visibility.Visible;
-                    BtnGameUpdate.ToolTip = Lang.Text("Instance.Overall.BulkUpdate.GameTip",
-                        currentVanilla, latestRelease ?? "");
-                }
-                else
-                {
-                    BtnGameUpdate.Visibility = Visibility.Collapsed;
                 }
 
                 BtnBulkScan.IsEnabled = true;
@@ -154,13 +138,36 @@ public partial class PageInstanceOverall
     }
 
     /// <summary>
-    ///     游戏本体落后 → 跳到下载页安装最新版本。<br/>
-    ///     分支说明：Minecraft 客户端没有「原地升级」的概念，PCL 也没有该接口 ——
-    ///     正确做法是新建一个最新版本的实例（存档与配置可后续迁移），所以这里只做跳转。
+    ///     游戏本体落后 → 一键升级：重装最新原版实例 + 迁移旧实例内容 + 更新到最新版。<br/>
+    ///     分支说明：Minecraft 没有「原地升级」，所以这里是「重装 + 迁移 + 一键更新」三合一。
+    ///     加载器不自动迁移（与游戏版本强绑定），会明确告知用户。
     /// </summary>
     private void BtnGameUpdate_Click(object sender, MouseButtonEventArgs e)
     {
-        ModMain.frmMain.PageChange(FormMain.PageType.Download, FormMain.PageSubType.DownloadInstall);
+        var instance = PageInstanceLeft.McInstance;
+        if (instance is null) return;
+
+        var latest = ModBulkUpdate.GetLatestReleaseVersion();
+        if (string.IsNullOrEmpty(latest))
+        {
+            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NoLatest"));
+            return;
+        }
+
+        if (!ModBulkUpdate.IsGameOutdated(instance, latest, out var currentVanilla))
+        {
+            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NotOutdated"));
+            return;
+        }
+
+        if (ModMain.MyMsgBox(
+                Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Confirm", currentVanilla, latest),
+                Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Title"),
+                Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Confirm"),
+                Lang.Text("Common.Action.Cancel"), isWarn: true) != 1)
+            return;
+
+        ModBulkUpdate.UpgradeGame(instance, latest);
     }
 
     #endregion

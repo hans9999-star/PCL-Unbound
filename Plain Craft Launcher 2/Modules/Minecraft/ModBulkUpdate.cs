@@ -304,4 +304,157 @@ internal static class ModBulkUpdate
             ? (string.Join("-", currentSegs), string.Join("-", newestSegs))
             : (current, newest);
     }
+
+    /// <summary>
+    ///     从版本清单中找出指定版本的 <c>version.json</c> 下载地址。<br/>
+    ///     分支说明：<c>mcInstall</c> 需要这个 URL 来拉取该版本的元数据；拿不到就返回 null，
+    ///     让安装流程自己走官方索引（结果一样，只是多一次请求）。
+    /// </summary>
+    private static string? GetVersionJsonUrl(string versionName)
+    {
+        try
+        {
+            if (ModDownload.dlClientListLoader.State != ModBase.LoadState.Finished)
+                ModDownload.dlClientListLoader.WaitForExit(null, isForceRestart: true);
+
+            var json = ModDownload.dlClientListLoader.output.Value;
+            if (json?["versions"] is not JsonArray versions) return null;
+
+            foreach (var node in versions)
+            {
+                if (node is JsonObject entry && entry["id"]?.ToString() == versionName)
+                    return entry["url"]?.ToString();
+            }
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[BulkUpdate] 获取版本清单失败", ModBase.LogLevel.Debug);
+        }
+        return null;
+    }
+
+    /// <summary>
+    ///     一键升级游戏本体：<br/>
+    ///     ① 在最新版本下安装一个**原版**新实例；<br/>
+    ///     ② 把旧实例的 mods / 资源包 / 存档复制到新实例的内容目录；<br/>
+    ///     ③ 对新实例执行一键更新，把每个内容升到各自的最新版。<br/>
+    ///     分支说明：<br/>
+    ///     · Minecraft 没有「原地升级」，PCL 也没有该接口 —— 新建实例是唯一正路，所以这里是「重装 + 迁移 + 更新」。<br/>
+    ///     · **加载器（Forge/Fabric/…）不自动复制**：加载器版本与游戏版本强绑定，照搬旧版本会直接损坏新实例。
+    ///       如果旧实例带加载器，升级后需要在新实例上重新装对应加载器，届时 mod 才能用。<br/>
+    ///     · 如果新旧实例共享同一个内容目录（PCL 默认把 mods/资源包放在 .minecraft 根目录），
+    ///       则无需复制，直接在该目录更新即可。
+    /// </summary>
+    /// <param name="oldInstance">当前（要升级的）实例。</param>
+    /// <param name="latestVersion">要安装的最新正式版版本号。</param>
+    public static void UpgradeGame(McInstance oldInstance, string latestVersion)
+    {
+        try
+        {
+            var targetFolder = $"{ModFolder.mcFolderSelected}versions\\{latestVersion}\\";
+            if (Directory.Exists(targetFolder))
+            {
+                if (ModMain.MyMsgBox(
+                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.AlreadyExists"),
+                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Title"),
+                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Continue"),
+                        Lang.Text("Common.Action.Cancel")) != 1)
+                    return;
+            }
+
+            var request = new ModDownloadLib.McInstallRequest
+            {
+                targetInstanceName = latestVersion,
+                targetInstanceFolder = targetFolder,
+                minecraftName = latestVersion,
+                minecraftJson = GetVersionJsonUrl(latestVersion)
+            };
+
+            var subLoaders = ModDownloadLib.McInstallLoader(request, ignoreDump: true);
+            if (subLoaders is null) return;
+
+            var loader = new ModLoader.LoaderCombo<string>(
+                Lang.Text("Instance.Overall.BulkUpdate.UpgradeTask", latestVersion), subLoaders);
+            loader.OnStateChanged = obj =>
+            {
+                // 安装完成/失败/取消的统一收尾（清缓存、刷新实例列表、回滚等）
+                ModDownloadLib.McInstallState(obj);
+
+                if (loader.State != ModBase.LoadState.Finished) return;
+
+                ModBase.RunInNewThread(() =>
+                {
+                    try
+                    {
+                        MigrateAndUpdate(oldInstance, latestVersion);
+                    }
+                    catch (Exception ex)
+                    {
+                        ModBase.Log(ex, "[BulkUpdate] 迁移并更新失败", ModBase.LogLevel.Hint);
+                        HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Failed"),
+                            HintType.Error);
+                    }
+                }, "Bulk Update Migration", ThreadPriority.BelowNormal);
+            };
+
+            loader.Start(targetFolder);
+            ModLoader.LoaderTaskbarAdd(loader);
+            ModMain.frmMain?.BtnExtraDownload.ShowRefresh();
+            ModMain.frmMain?.BtnExtraDownload.Ribble();
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[BulkUpdate] 开始升级游戏本体失败", ModBase.LogLevel.Hint);
+            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Failed"), HintType.Error);
+        }
+    }
+
+    /// <summary>把旧实例的内容迁移到新实例，然后对新实例执行一键更新。</summary>
+    private static void MigrateAndUpdate(McInstance oldInstance, string latestVersion)
+    {
+        var newInstance = new McInstance(latestVersion);
+        var oldRoot = oldInstance.PathIndie;
+        var newRoot = newInstance.PathIndie;
+
+        var copied = 0;
+        if (!string.Equals(oldRoot, newRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var folder in new[] { "mods", "resourcepacks", "saves", "PCL" })
+            {
+                var src = Path.Combine(oldRoot, folder);
+                if (!Directory.Exists(src)) continue;
+
+                var dst = Path.Combine(newRoot, folder);
+                if (Directory.Exists(dst) && folder != "PCL")
+                {
+                    // 目标已存在则只补缺失文件，避免覆盖用户已有内容
+                    foreach (var file in Directory.EnumerateFiles(src, "*",
+                                 System.IO.SearchOption.AllDirectories))
+                    {
+                        var rel = Path.GetRelativePath(src, file);
+                        var target = Path.Combine(dst, rel);
+                        if (!File.Exists(target))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                            File.Copy(file, target);
+                            copied++;
+                        }
+                    }
+                    continue;
+                }
+
+                ModBase.CopyDirectory(src, dst);
+                copied++;
+            }
+        }
+
+        ModBase.Log($"[BulkUpdate] 内容迁移完成，共复制 {copied} 项");
+
+        newInstance.Load();
+        var result = Scan(newInstance);
+        if (result.TotalCount > 0)
+            Apply(result.Mods.Concat(result.ResourcePacks));
+        else
+            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.UpToDate"), HintType.Success);
+    }
 }

@@ -1084,6 +1084,16 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.NothingFound">Mod 与材质包均为最新</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.PartialFailed">部分内容检查失败；未发现可更新项</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Started">已开始更新，可在任务管理中查看进度</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Title">升级游戏本体</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm">升级</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Continue">继续</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.AlreadyExists">检测到已存在该版本实例。升级将改为迁移现有内容并继续更新，是否继续？</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoLatest">暂时无法获取最新正式版，请检查网络后重试</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NotOutdated">当前实例的原版版本已是最新，无需升级</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">将新建并安装最新正式版 {1}（当前为 {0}），并把旧实例的 mod、材质包与存档迁移到新实例，随后统一更新到各自最新版。&#xA;注意：Forge/Fabric 等加载器与游戏版本强绑定，**不会**自动迁移；若旧实例使用了加载器，升级后请到下载页为新实例安装对应加载器，mod 才能使用。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Failed">升级失败，请检查任务管理中的详细错误</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">新实例安装完成，内容已是最新版</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">升级游戏本体至 {0}</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Task">一键更新 Mod 与材质包</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">高级管理</sys:String>
 

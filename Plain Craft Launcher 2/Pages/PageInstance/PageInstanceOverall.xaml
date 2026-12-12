@@ -113,7 +113,7 @@
                                         Margin="0,7,20,0" Height="35" ColorType="Highlight" IsEnabled="False"
                                         Click="BtnBulkUpdate_Click" />
                         <local:MyButton x:Name="BtnGameUpdate" Text="{DynamicResource Instance.Overall.BulkUpdate.Game}" MinWidth="140" Padding="13,0"
-                                        Margin="0,7,20,0" Height="35" Visibility="Collapsed"
+                                        Margin="0,7,20,0" Height="35"
                                         Click="BtnGameUpdate_Click" />
                     </WrapPanel>
                 </StackPanel>

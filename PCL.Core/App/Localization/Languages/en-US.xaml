@@ -1084,6 +1084,16 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.NothingFound">Mods and resource packs are up to date</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.PartialFailed">Some checks failed; no updates found</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Started">Update started, check the task manager for progress</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Title">Upgrade Base Game</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm">Upgrade</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Continue">Continue</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.AlreadyExists">An instance of this version already exists. Upgrading will migrate the existing content and keep updating. Continue?</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoLatest">Could not fetch the latest release version, please check your network and retry</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NotOutdated">The base game of this instance is already the latest, no upgrade needed</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">A new vanilla instance of the latest release {1} (currently {0}) will be installed, then your mods, resource packs and saves will be migrated into it and updated to their latest versions.&#xA;Note: loaders such as Forge/Fabric are bound to a specific game version and will **not** be migrated automatically. If your current instance uses a loader, install the matching loader on the new instance from the download page before your mods will work.</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Failed">Upgrade failed, check the task manager for details</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">New instance installed; content is already up to date</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">Upgrade base game to {0}</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Task">Bulk update mods and resource packs</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">Advanced options</sys:String>
 
