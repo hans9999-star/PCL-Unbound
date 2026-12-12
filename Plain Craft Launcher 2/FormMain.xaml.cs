@@ -766,6 +766,16 @@ public partial class FormMain
 
         _lastOverlayToggle = now;
 
+        // 正在录制宏：这个热键要当成「结束录制」，而不是打开面板。
+        // 面板一开，焦点就不在游戏上，接下来录到的全是启动器自己的界面操作；
+        // 而且录制结束时面板已经开着，录到的动作还会因为「窗口已存在」而丢掉。
+        if (ModMacroRecorder.IsRecording)
+        {
+            ModBase.Log("[Overlay] 录制中按下热键，改为结束录制");
+            ModMacroRecorder.Stop();
+            return;
+        }
+
         if (ModGameOverlay.IsOpen)
         {
             ModGameOverlay.Close();
@@ -1582,6 +1592,25 @@ public partial class FormMain
         ///     存档详细管理，这是一个副页面。
         /// </summary>
         VersionSaves = 12,
+
+        /// <summary>
+        ///     基岩版（Windows 版 / UWP）。<br/>
+        ///     分支说明：基岩版不是「实例」而是系统级安装的应用，
+        ///     所以单独一页，不与 Java 版实例混在一起。
+        /// </summary>
+        Bedrock = 13,
+
+        /// <summary>
+        ///     基岩版「选择版本」。这是一个副页面。<br/>
+        ///     分支说明：布局与 Java 版「实例选择」一致 —— 左栏来源分类 + 右栏版本卡片。
+        /// </summary>
+        BedrockSelect = 14,
+
+        /// <summary>
+        ///     基岩版实例管理。这是一个副页面。<br/>
+        ///     分支说明：与 Java 版实例管理对应（概览 / 模组 / 材质包）。
+        /// </summary>
+        BedrockInstance = 15,
     }
 
     /// <summary>
@@ -1610,6 +1639,24 @@ public partial class FormMain
 
         /// <summary>服务端插件下载（分支新增）。</summary>
         DownloadPlugin = 19,
+
+        /// <summary>基岩版下载（下载页子分类）。</summary>
+        DownloadBedrock = 20,
+
+        /// <summary>基岩版材质包下载（下载页子分类，独立于游戏版本下载）。</summary>
+        DownloadBedrockPack = 21,
+
+        /// <summary>基岩版模组（Addon）下载（下载页子分类）。</summary>
+        DownloadBedrockAddon = 22,
+
+        /// <summary>基岩版实例：概览。</summary>
+        BedrockInstanceOverall = 30,
+
+        /// <summary>基岩版实例：模组（行为包）。</summary>
+        BedrockInstanceMods = 31,
+
+        /// <summary>基岩版实例：材质包（资源包）。</summary>
+        BedrockInstancePacks = 32,
 
         SetupLaunch = 0,
         SetupUI = 1,
@@ -1656,6 +1703,15 @@ public partial class FormMain
             case PageType.InstanceSelect:
             {
                 return Lang.Text("Main.Title.InstanceSelect");
+            }
+            case PageType.BedrockSelect:
+            {
+                return Lang.Text("Main.Title.BedrockSelect");
+            }
+            case PageType.BedrockInstance:
+            {
+                return Lang.Text("Main.Title.BedrockInstance",
+                    PageBedrockInstanceLeft.Install?.DisplayName ?? Lang.Text("Common.State.Unknown"));
             }
             case PageType.TaskManager:
             {
@@ -2030,6 +2086,28 @@ public partial class FormMain
                             subType = ModMain.frmDownloadLeft.pageID;
                         // PageGet 方法会在未设置 SubType 时指定默认值，并建立相关页面的实例
                         PageChangeAnim(ModMain.frmDownloadLeft, (FrameworkElement)ModMain.frmDownloadLeft.PageGet(subType));
+                        break;
+                    }
+                case PageType.Bedrock: // 基岩版
+                    {
+                        // 基岩版没有实例列表，用空的 MyPageLeft 占位（与联机页同样的做法）
+                        ModMain.frmBedrock ??= new PageBedrock();
+                        PageChangeAnim(new MyPageLeft(), ModMain.frmBedrock);
+                        break;
+                    }
+                case PageType.BedrockSelect: // 基岩版选择版本（副页面）
+                    {
+                        ModMain.frmBedrockSelectLeft ??= new PageBedrockSelectLeft();
+                        ModMain.frmBedrockSelect ??= new PageBedrockSelect();
+                        PageChangeAnim(ModMain.frmBedrockSelectLeft, ModMain.frmBedrockSelect);
+                        break;
+                    }
+                case PageType.BedrockInstance: // 基岩版实例管理（副页面）
+                    {
+                        ModMain.frmBedrockInstanceLeft ??= new PageBedrockInstanceLeft();
+                        subType = ModMain.frmBedrockInstanceLeft.pageID;
+                        PageChangeAnim(ModMain.frmBedrockInstanceLeft,
+                            (FrameworkElement)ModMain.frmBedrockInstanceLeft.PageGet(subType));
                         break;
                     }
                 case PageType.Link: // 联机

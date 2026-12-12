@@ -241,6 +241,9 @@ public partial class PageDownloadLeft : IRefreshable
     {
         InitializeComponent();
         ItemInstall.Check += PageCheck;
+        ItemBedrock.Check += PageCheck;
+        ItemBedrockPack.Check += PageCheck;
+        ItemBedrockAddon.Check += PageCheck;
         ItemMod.Check += PageCheck;
         ItemPack.Check += PageCheck;
         ItemDataPack.Check += PageCheck;
@@ -383,6 +386,24 @@ public partial class PageDownloadLeft : IRefreshable
                 if (ModMain.frmDownloadLegacyFabric is null)
                     ModMain.frmDownloadLegacyFabric = new PageDownloadLegacyFabric();
                 return ModMain.frmDownloadLegacyFabric;
+            }
+            case FormMain.PageSubType.DownloadBedrock:
+            {
+                if (ModMain.frmDownloadBedrock is null)
+                    ModMain.frmDownloadBedrock = new PageDownloadBedrock();
+                return ModMain.frmDownloadBedrock;
+            }
+            case FormMain.PageSubType.DownloadBedrockPack:
+            {
+                if (ModMain.frmDownloadBedrockPack is null)
+                    ModMain.frmDownloadBedrockPack = new PageDownloadBedrockPack(PageDownloadBedrockPack.PackKind.Texture);
+                return ModMain.frmDownloadBedrockPack;
+            }
+            case FormMain.PageSubType.DownloadBedrockAddon:
+            {
+                if (ModMain.frmDownloadBedrockAddon is null)
+                    ModMain.frmDownloadBedrockAddon = new PageDownloadBedrockPack(PageDownloadBedrockPack.PackKind.Addon);
+                return ModMain.frmDownloadBedrockAddon;
             }
 
             default:

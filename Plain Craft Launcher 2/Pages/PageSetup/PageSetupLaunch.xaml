@@ -237,6 +237,42 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.Launch.Advice.Title}">
+                <StackPanel Margin="25,40,25,15">
+                    <TextBlock Text="{DynamicResource Setup.Launch.Advice.Desc}" TextWrapping="Wrap"
+                               Opacity="0.7" Margin="0,0,0,12" />
+
+                    <local:MyCheckBox x:Name="CheckAdviceEnabled" Margin="0,0,0,12"
+                                      Text="{DynamicResource Setup.Launch.Advice.Enable}"
+                                      Tag="ToolGameSettingsAdvice" Change="CheckBoxChange" />
+
+                    <!-- 硬件摘要 -->
+                    <Border Background="{DynamicResource ColorBrushSemiTransparent}"
+                            CornerRadius="3" Padding="12,9" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock x:Name="LabAdviceGpu" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="LabAdviceMemory" FontSize="12.5" Opacity="0.75" Margin="0,3,0,0" />
+                            <TextBlock x:Name="LabAdviceTier" FontSize="12.5" Opacity="0.75" Margin="0,3,0,0" />
+                            <TextBlock x:Name="LabAdviceRefresh" FontSize="12.5" Opacity="0.75" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 当前建议预览 -->
+                    <TextBlock Text="{DynamicResource Setup.Launch.Advice.Preview.Title}" FontSize="12.5"
+                               Opacity="0.7" Margin="0,0,0,6" />
+                    <TextBlock x:Name="LabAdvicePreview" FontSize="12.5" TextWrapping="Wrap"
+                               Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <local:MyButton x:Name="BtnAdviceApply" Padding="14,6" ColorType="Highlight"
+                                        Text="{DynamicResource Setup.Launch.Advice.Apply}"
+                                        Click="BtnAdviceApply_Click" />
+                        <local:MyButton x:Name="BtnAdviceRefresh" Margin="8,0,0,0" Padding="14,6"
+                                        Text="{DynamicResource Setup.Launch.Advice.Refresh}"
+                                        Click="BtnAdviceRefresh_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.Launch.Advanced.Title}" IsSwapped="True" CanSwap="True">
                 <Grid Margin="25,40,25,15">
                     <Grid.ColumnDefinitions>

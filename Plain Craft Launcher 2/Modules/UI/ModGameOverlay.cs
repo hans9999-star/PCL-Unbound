@@ -85,6 +85,14 @@ internal static class ModGameOverlay
     public static bool IsOpen => _window is not null;
 
     /// <summary>
+    ///     当前叠加面板实例（未打开时为 null）。<br/>
+    ///     分支说明：录制结束时要把录到的动作交给面板去编辑，但**面板可能已经开着**
+    ///     （玩家在录制途中按了 Shift+Tab）—— 那种情况下 Open() 会因为窗口已存在而直接返回，
+    ///     结果录到的东西没人接收、白白丢掉。有了这个入口就能直接交给现有面板。
+    /// </summary>
+    internal static GameOverlayPanel? Panel => _panel;
+
+    /// <summary>
     ///     只读地取游戏窗口句柄，<b>不触发识别接管</b>。<br/>
     ///     分支说明：供诊断类模块使用 —— 之前诊断模块调用 GetGameWindow()，
     ///     而那个方法在进程缺失时会触发 WMI 识别流程，既浪费又消耗节流额度。

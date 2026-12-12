@@ -37,10 +37,25 @@ public static class ModMain
     public static PageSpeedRight? frmSpeedRight;
     // 分支说明：恢复联机功能，作为顶层「联机」标签页（与原版 PCL2 的标签布局一致）
     public static PageLinkMain? frmLinkMain;
+    // 基岩版页面（Windows 版 UWP 应用，与 Java 版实例无关）
+    public static PageBedrock? frmBedrock;
+    // 基岩版「选择版本」页（副页面：左栏来源分类 + 右栏版本卡片）
+    public static PageBedrockSelectLeft? frmBedrockSelectLeft;
+    public static PageBedrockSelect? frmBedrockSelect;
+    // 基岩版实例管理（副页面：概览 / 模组 / 材质包）
+    public static PageBedrockInstanceLeft? frmBedrockInstanceLeft;
+    public static PageBedrockInstanceOverview? frmBedrockInstanceOverview;
+    public static PageBedrockInstanceContent? frmBedrockInstanceMods;
+    public static PageBedrockInstanceContent? frmBedrockInstancePacks;
     public static PageToolsLeft? frmToolsLeft;
     public static PageToolsTest? frmToolsTest;
     public static PageToolsWiki? frmToolsWiki;
     public static PageDownloadLeft? frmDownloadLeft;
+    // 基岩版下载页（下载页的子分类）
+    public static PageDownloadBedrock? frmDownloadBedrock;
+    // 基岩版内容包下载页（材质包 / 模组，与游戏版本下载分开）
+    public static PageDownloadBedrockPack? frmDownloadBedrockPack;
+    public static PageDownloadBedrockPack? frmDownloadBedrockAddon;
     public static PageDownloadInstall? frmDownloadInstall;
     public static PageDownloadClient? frmDownloadClient;
     public static PageDownloadOptiFine? frmDownloadOptiFine;

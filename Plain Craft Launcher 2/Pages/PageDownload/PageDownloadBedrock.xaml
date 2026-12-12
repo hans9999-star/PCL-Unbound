@@ -1,0 +1,25 @@
+<local:MyPageRight x:Class="PCL.PageDownloadBedrock"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                   xmlns:local="clr-namespace:PCL"
+                   mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <!-- 分支说明：纯基岩版**游戏版本**下载页（材质包/模组已拆到独立左栏子分类）。
+         结构照搬 Java 版下载页（PageDownloadClient）——
+         一个 PanMain 容器 + 动态生成的分类卡片（MyCard，可折叠）+ 版本项（MyListItem，高 42）。 -->
+    <Grid>
+        <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              x:Name="PanBack">
+            <StackPanel Orientation="Vertical" Margin="5">
+                <StackPanel Name="PanMain" Margin="20,20,20,5" Grid.IsSharedSizeScope="True" />
+            </StackPanel>
+        </local:MyScrollViewer>
+        <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40,0"
+                      SnapsToDevicePixels="True" x:Name="PanLoad" UseAnimation="False">
+            <local:MyLoading Text="{DynamicResource Bedrock.Download.Loading}" Margin="20,20,20,17"
+                             x:Name="Load" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </local:MyCard>
+    </Grid>
+</local:MyPageRight>

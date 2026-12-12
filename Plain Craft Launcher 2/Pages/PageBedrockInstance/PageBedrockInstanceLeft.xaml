@@ -1,0 +1,29 @@
+<local:MyPageLeft x:Class="PCL.PageBedrockInstanceLeft"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:local="clr-namespace:PCL"
+                  AnimatedControl="{Binding ElementName=PanItem, Mode=OneWay}">
+    <!-- 分支说明：基岩版实例管理的左栏，结构与 Java 版实例左栏（PageInstanceLeft）一致。 -->
+    <local:MyScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                          Style="{StaticResource ScrollViewerFullMargin}">
+        <StackPanel Margin="0,12,0,0" x:Name="PanItem">
+            <TextBlock Text="{DynamicResource Instance.Bedrock.Category}" Margin="13,6,5,4" Opacity="0.6"
+                       FontSize="12" />
+            <local:MyListItem x:Name="ItemOverall" IsScaleAnimationEnabled="False" Checked="True" Type="RadioBox"
+                              Check="PageCheck"
+                              Tag="30" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Instance.Bedrock.Overview}"
+                              SvgIcon="lucide/layout-dashboard" />
+            <local:MyListItem x:Name="ItemMods" IsScaleAnimationEnabled="False" Type="RadioBox"
+                              Check="PageCheck"
+                              Tag="31" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Instance.Bedrock.Mods}"
+                              SvgIcon="lucide/puzzle" />
+            <local:MyListItem x:Name="ItemPacks" IsScaleAnimationEnabled="False" Type="RadioBox"
+                              Check="PageCheck"
+                              Tag="32" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Instance.Bedrock.Packs}"
+                              SvgIcon="lucide/image" />
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageLeft>

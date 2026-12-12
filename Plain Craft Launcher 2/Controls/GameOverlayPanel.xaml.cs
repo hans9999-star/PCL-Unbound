@@ -42,6 +42,7 @@ public partial class GameOverlayPanel
             LoadVersionPanoramaAsync();
             LoadNote();
             StartStats();
+            OpenPendingRecording();   // 若刚录完宏，直接进编辑器
         };
         Unloaded += (_, _) => StopStats();
     }
@@ -117,17 +118,18 @@ public partial class GameOverlayPanel
 
     private void BtnClose_Click(object sender, MouseButtonEventArgs e) => HidePanel();
 
-    /// <summary>退出游戏：确认后结束游戏进程。</summary>
-    private void BtnQuitGame_Click(object sender, MouseButtonEventArgs e)
-    {
-        if (ModMain.MyMsgBox(
-                Lang.Text("Main.Overlay.QuitGameConfirm"),
-                Lang.Text("Main.Overlay.Title"),
-                Lang.Text("Common.Action.Confirm"),
-                Lang.Text("Common.Action.Cancel"),
-                isWarn: true) != 1)
-            return;
+    /// <summary>
+    ///     退出游戏：确认后结束游戏进程。<br/>
+    ///     分支说明：确认走**面板内**的确认层，不用 ModMain.MyMsgBox ——
+    ///     后者是启动器主窗口的弹窗，而叠加面板是独立置顶窗口，
+    ///     玩家人在游戏里却要切回启动器才能点，体验很割裂。
+    /// </summary>
+    private void BtnQuitGame_Click(object sender, MouseButtonEventArgs e) =>
+        AskConfirm(Lang.Text("Main.Overlay.QuitGameConfirm"), KillGameProcess);
 
+    /// <summary>真正结束游戏进程。</summary>
+    private void KillGameProcess()
+    {
         try
         {
             var process = ModLaunch.mcLaunchProcess;
@@ -295,6 +297,7 @@ public partial class GameOverlayPanel
     /// </summary>
     private void BuildMacroButtons()
     {
+        PanMacroButtons.Children.Clear();
         foreach (var (labelKey, tipKey, action) in MacroDefinitions)
         {
             var button = new MyButton
@@ -311,6 +314,9 @@ public partial class GameOverlayPanel
             button.Click += (_, _) => ExecuteMacro(captured);
             PanMacroButtons.Children.Add(button);
         }
+
+        // 追加用户自定义的宏（实现在 GameOverlayPanel.Macros.cs）
+        BuildCustomMacroButtons();
     }
 
     /// <summary>执行宏：先关面板，等焦点回到游戏，再发送输入。</summary>
@@ -455,14 +461,14 @@ public partial class GameOverlayPanel
                     return;
                 }
 
-                // 「保存并关服」是破坏性操作，先确认
-                if (captured == "stop" &&
-                    ModMain.MyMsgBox(Lang.Text("Tools.GameLink.Link.ServerHostQuickStopConfirm"),
-                        Lang.Text("Main.Overlay.Tab.Console"),
-                        Lang.Text("Common.Action.Confirm"), Lang.Text("Common.Action.Cancel")) != 1)
-                    return;
-
-                ModServerHost.SendCommand(captured);
+                // 「保存并关服」是破坏性操作，先确认。
+                // 确认走面板内共用确认层 —— 用 ModMain.MyMsgBox 会把弹窗画到启动器主窗口上，
+                // 玩家人在游戏里却得切回启动器才能点。
+                if (captured == "stop")
+                    AskConfirm(Lang.Text("Tools.GameLink.Link.ServerHostQuickStopConfirm"),
+                        () => ModServerHost.SendCommand(captured));
+                else
+                    ModServerHost.SendCommand(captured);
             };
 
             PanOverlayCommands.Children.Add(button);

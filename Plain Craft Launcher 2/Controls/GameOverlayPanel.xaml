@@ -209,6 +209,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
@@ -235,12 +236,123 @@
                                                 Click="BtnSendChat_Click" />
                             </Grid>
 
+                            <!-- 自定义宏工具条 -->
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                                <local:MyButton x:Name="BtnMacroNew" Padding="14,6" ColorType="Highlight"
+                                                Text="{DynamicResource Main.Overlay.Macro.New}"
+                                                Click="BtnMacroNew_Click" />
+                                <local:MyButton x:Name="BtnMacroRecord" Margin="8,0,0,0" Padding="14,6"
+                                                Text="{DynamicResource Main.Overlay.Macro.Record}"
+                                                Click="BtnMacroRecord_Click" />
+                                <local:MyButton x:Name="BtnMacroStop" Margin="8,0,0,0" Padding="14,6"
+                                                Visibility="Collapsed"
+                                                Text="{DynamicResource Main.Overlay.Macro.Stop}"
+                                                Click="BtnMacroStop_Click" />
+                            </StackPanel>
+
                             <!-- 宏按钮列表 -->
-                            <local:MyScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                            <local:MyScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto"
                                                   HorizontalScrollBarVisibility="Disabled"
                                                   DeltaMult="0.7">
                                 <WrapPanel x:Name="PanMacroButtons" />
                             </local:MyScrollViewer>
+
+                            <!-- 自定义宏编辑器：盖住整页 -->
+                            <Grid x:Name="PanMacroEdit" Grid.RowSpan="4" Visibility="Collapsed"
+                                  Background="#F01A1A1E">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- 名称 -->
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0"
+                                               Foreground="White" FontSize="13"
+                                               Text="{DynamicResource Main.Overlay.Macro.Name}" />
+                                    <TextBox Grid.Column="1" x:Name="TextMacroName"
+                                             Background="#30FFFFFF" Foreground="White"
+                                             BorderThickness="0" Padding="10,7" FontSize="13"
+                                             CaretBrush="White" />
+                                </Grid>
+
+                                <!-- 重复 / 循环 / 间隔 -->
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock VerticalAlignment="Center" Foreground="White" FontSize="13"
+                                               Text="{DynamicResource Main.Overlay.Macro.Repeat}" />
+                                    <TextBox x:Name="TextMacroRepeat" Width="56" Margin="8,0,0,0"
+                                             Background="#30FFFFFF" Foreground="White"
+                                             BorderThickness="0" Padding="8,6" FontSize="13"
+                                             CaretBrush="White" Text="1" />
+                                    <local:MyCheckBox x:Name="CheckMacroLoop" Margin="20,0,0,0"
+                                                      VerticalAlignment="Center"
+                                                      Text="{DynamicResource Main.Overlay.Macro.Loop}" />
+                                    <TextBlock VerticalAlignment="Center" Margin="20,0,0,0" Foreground="White" FontSize="13"
+                                               Text="{DynamicResource Main.Overlay.Macro.Interval}" />
+                                    <TextBox x:Name="TextMacroInterval" Width="64" Margin="8,0,0,0"
+                                             Background="#30FFFFFF" Foreground="White"
+                                             BorderThickness="0" Padding="8,6" FontSize="13"
+                                             CaretBrush="White" Text="200" />
+                                </StackPanel>
+
+                                <!-- 添加动作 -->
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                                    <local:MyButton Padding="12,5" Tag="Key"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddKey}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="Left"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddLeft}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="Right"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddRight}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="Middle"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddMiddle}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="WheelUp"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddWheelUp}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="WheelDown"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddWheelDown}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="Delay"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddDelay}"
+                                                    Click="BtnAddStep_Click" />
+                                    <local:MyButton Margin="6,0,0,0" Padding="12,5" Tag="Text"
+                                                    Text="{DynamicResource Main.Overlay.Macro.AddText}"
+                                                    Click="BtnAddStep_Click" />
+                                </StackPanel>
+
+                                <!-- 动作列表 -->
+                                <local:MyScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Disabled"
+                                                      DeltaMult="0.7">
+                                    <StackPanel x:Name="PanMacroSteps" />
+                                </local:MyScrollViewer>
+
+                                <!-- 删除 / 保存 / 取消 -->
+                                <Grid Grid.Row="4" Margin="0,10,0,0">
+                                    <local:MyButton x:Name="BtnMacroDelete" HorizontalAlignment="Left"
+                                                    Padding="16,6" Visibility="Collapsed"
+                                                    Text="{DynamicResource Main.Overlay.Macro.Delete}"
+                                                    Click="BtnMacroDelete_Click" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <local:MyButton Padding="16,6" ColorType="Highlight"
+                                                        Text="{DynamicResource Main.Overlay.Macro.Save}"
+                                                        Click="BtnMacroSave_Click" />
+                                        <local:MyButton Margin="8,0,0,0" Padding="16,6"
+                                                        Text="{DynamicResource Main.Overlay.Macro.Cancel}"
+                                                        Click="BtnMacroCancel_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
                         </Grid>
                         <!-- 控制台页：给正在运行的便携服务端发指令 -->
                         <Grid x:Name="PanConsoleTab" Visibility="Collapsed">
@@ -340,6 +452,30 @@
 
 
                 </StackPanel>
+
+            <!-- ═══ 面板内确认层 ═══
+                 分支说明：不用 ModMain.MyMsgBox —— 那是启动器主窗口的弹窗，
+                 而叠加面板是独立置顶窗口，玩家人在游戏里却要切回启动器才能点。
+                 放在 PanMain 内部、且作为最后一个子元素，天然盖在所有内容之上。 -->
+            <Grid x:Name="PanConfirm" Visibility="Collapsed">
+                <Border Background="#80000000" />
+                <Border Background="#F0202024" CornerRadius="6" Padding="24,18"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        MinWidth="320" MaxWidth="560">
+                    <StackPanel>
+                        <TextBlock x:Name="TextConfirmMessage" Foreground="White" FontSize="14"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                            <local:MyButton Padding="18,6" ColorType="Highlight"
+                                            Text="{DynamicResource Common.Action.Confirm}"
+                                            Click="BtnConfirmYes_Click" />
+                            <local:MyButton Margin="8,0,0,0" Padding="18,6"
+                                            Text="{DynamicResource Common.Action.Cancel}"
+                                            Click="BtnConfirmNo_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
             </Grid>
         </Grid>
     </Grid>

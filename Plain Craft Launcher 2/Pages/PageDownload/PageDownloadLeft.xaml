@@ -22,6 +22,15 @@
                 </local:MyListItem.Buttons>
             </local:MyListItem>
 
+            <!-- 基岩版下载：与 Java 版安装并列，作为下载页的一个子分类。
+                 分支说明：基岩版的「下载」放在这里，「启动」仍在顶栏独立的基岩版页。 -->
+            <local:MyListItem x:Name="ItemBedrock" IsScaleAnimationEnabled="False" Type="RadioBox"
+                              Check="PageCheck"
+                              Tag="20" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Download.Left.Bedrock}"
+                              LogoScale="0.9"
+                              Logo="M512,140L896,408L512,676L128,408Z M128,408L512,676L512,920L128,664Z M896,408L512,676L512,920L896,664Z" />
+
             <TextBlock Text="{DynamicResource Download.Left.CommunityResources}" Margin="13,10,5,4" Opacity="0.6"
                        FontSize="12" />
             <local:MyListItem x:Name="ItemMod" Type="RadioBox" IsScaleAnimationEnabled="False" Tag="2"
@@ -154,6 +163,22 @@
                     </x:Array>
                 </local:MyListItem.Buttons>
             </local:MyListItem>
+
+            <!-- 基岩版社区内容：与材质包同属「社区资源」，排在 Java 版内容之后。
+                 分支说明：用户要求基岩社区内容放在 Java 社区内容后面。 -->
+            <local:MyListItem x:Name="ItemBedrockPack" IsScaleAnimationEnabled="False" Type="RadioBox"
+                              Check="PageCheck"
+                              Tag="21" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Download.Left.BedrockPack}"
+                              LogoScale="0.9"
+                              SvgIcon="lucide/image" />
+
+            <local:MyListItem x:Name="ItemBedrockAddon" IsScaleAnimationEnabled="False" Type="RadioBox"
+                              Check="PageCheck"
+                              Tag="22" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Download.Left.BedrockAddon}"
+                              LogoScale="0.9"
+                              SvgIcon="lucide/puzzle" />
 
             <TextBlock Text="{DynamicResource Download.Left.Installation}" Margin="13,10,5,4" Opacity="0.6" FontSize="12" />
             <local:MyListItem x:Name="ItemClient" IsScaleAnimationEnabled="False" Type="RadioBox" Tag="9"

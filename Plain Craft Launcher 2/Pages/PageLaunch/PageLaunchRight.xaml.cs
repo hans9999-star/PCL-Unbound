@@ -50,6 +50,67 @@ public partial class PageLaunchRight : IRefreshable
         ModAnimation.AniDispose(PanHint, true);
     }
 
+    #region 模式切换（Java 版 / 基岩版）
+
+    private bool _isBedrockMode;
+
+    /// <summary>当前是否为基岩版模式。</summary>
+    public bool IsBedrockMode => _isBedrockMode;
+
+    private void BtnModeJava_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        SetBedrockMode(false);
+
+    private void BtnModeBedrock_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        SetBedrockMode(true);
+
+    /// <summary>
+    ///     切换 Java 版 / 基岩版模式。<br/>
+    ///     分支说明：启动页两种模式共用同一套布局 —— 右侧内容切换、左侧账号/启动/实例选择
+    ///     由 <see cref="PageLaunchLeft.SetBedrockMode" /> 适配。
+    /// </summary>
+    public void SetBedrockMode(bool bedrock)
+    {
+        if (_isBedrockMode == bedrock) return;
+        _isBedrockMode = bedrock;
+
+        var highlight = TryFindResource("ColorBrush3") as Brush;
+        BdModeJava.Background = bedrock ? Brushes.Transparent : highlight;
+        BdModeBedrock.Background = bedrock ? highlight : Brushes.Transparent;
+
+        PanBack.Visibility = bedrock ? Visibility.Collapsed : Visibility.Visible;
+        PanBedrockBack.Visibility = bedrock ? Visibility.Visible : Visibility.Collapsed;
+
+        // 滚动条跟随当前内容
+        PanScroll = bedrock ? PanBedrockBack : PanBack;
+
+        if (bedrock)
+            _ = BuildBedrockContentAsync();
+
+        // 通知左侧适配
+        ModMain.frmLaunchLeft?.SetBedrockMode(bedrock);
+    }
+
+    /// <summary>
+    ///     渲染基岩版内容。<br/>
+    ///     分支说明：基岩版的账号、启动、版本选择都在**左侧**；
+    ///     右侧不再显示任何说明文字（按要求清空）。
+    /// </summary>
+    private Task BuildBedrockContentAsync()
+    {
+        try
+        {
+            PanBedrockMain.Children.Clear();
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 渲染基岩版内容失败", ModBase.LogLevel.Developer);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    #endregion
+
     #region 主页
 
     /// <summary>

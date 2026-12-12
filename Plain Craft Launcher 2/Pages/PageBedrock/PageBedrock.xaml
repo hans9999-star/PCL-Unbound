@@ -1,0 +1,88 @@
+<local:MyPageRight x:Class="PCL.PageBedrock"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                   xmlns:local="clr-namespace:PCL"
+                   mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer x:Name="PanBack"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="25,25,25,10">
+
+            <!-- 标题行 -->
+            <Grid Margin="0,0,0,15">
+                <TextBlock x:Name="LabTitle" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"
+                           Text="{DynamicResource Bedrock.Title}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <local:MyButton x:Name="BtnRefresh" Padding="14,6"
+                                    Text="{DynamicResource Bedrock.Refresh}"
+                                    Click="BtnRefresh_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- 说明：把基岩版和 Java 版的关键差异讲清楚 -->
+            <local:MyHint x:Name="HintInfo" Theme="Blue" Margin="0,0,0,15"
+                          Text="{DynamicResource Bedrock.Hint}" />
+
+            <!-- Xbox 账号状态：基岩版用的是 Windows 系统级 Xbox 账号，
+                 这里显示的就是游戏真正会用的那个账号 -->
+            <local:MyCard x:Name="CardXbox" Margin="0,0,0,15">
+                <Grid Margin="25,20,25,18">
+                    <StackPanel x:Name="PanAccountInfo" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="LabGamertag" FontSize="16" FontWeight="Bold"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Bedrock.Xbox.SignedInTag}" FontSize="11.5"
+                                       Margin="8,0,0,0" Opacity="0.55" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="LabAccountMeta" FontSize="12" Opacity="0.6" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="PanNotSignedIn" Visibility="Collapsed">
+                        <TextBlock Text="{DynamicResource Bedrock.Xbox.NotSignedIn}" FontSize="15"
+                                   FontWeight="Bold" />
+                        <TextBlock Text="{DynamicResource Bedrock.Xbox.NotSignedInDesc}" FontSize="12"
+                                   Opacity="0.6" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <local:MyButton x:Name="BtnXboxLogin" Padding="14,6" ColorType="Highlight"
+                                        Text="{DynamicResource Bedrock.Xbox.OpenXbox}"
+                                        Click="BtnXboxLogin_Click" />
+                        <local:MyButton x:Name="BtnXboxSettings" Margin="8,0,0,0" Padding="14,6"
+                                        Text="{DynamicResource Bedrock.Xbox.OpenSettings}"
+                                        Click="BtnXboxSettings_Click" />
+                    </StackPanel>
+                </Grid>
+            </local:MyCard>
+
+            <!-- 已安装版本列表（由代码动态填充，每个版本带启动按钮）-->
+            <StackPanel x:Name="PanVersions" />
+
+            <!-- 空状态：未安装任何基岩版 -->
+            <local:MyCard x:Name="CardEmpty" Visibility="Collapsed" Margin="0,0,0,15">
+                <StackPanel Margin="25,25,25,20">
+                    <TextBlock Text="{DynamicResource Bedrock.Empty.Title}" FontSize="15"
+                               FontWeight="Bold" Margin="0,0,0,8" />
+                    <TextBlock Text="{DynamicResource Bedrock.Empty.Desc}" TextWrapping="Wrap"
+                               Opacity="0.7" Margin="0,0,0,15" />
+                    <StackPanel Orientation="Horizontal">
+                        <local:MyButton x:Name="BtnOpenStore" Padding="16,6" ColorType="Highlight"
+                                        Text="{DynamicResource Bedrock.Empty.OpenStore}"
+                                        Click="BtnOpenStore_Click" />
+                        <local:MyButton x:Name="BtnGoDownload" Margin="8,0,0,0" Padding="16,6"
+                                        Text="{DynamicResource Bedrock.Empty.GoDownload}"
+                                        Click="BtnGoDownload_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <!-- 说明如何下载更多版本：把入口指向下载页的基岩版分类 -->
+            <TextBlock Text="{DynamicResource Bedrock.Start.Tip}" TextWrapping="Wrap"
+                       Opacity="0.6" FontSize="12.5" Margin="0,10,0,0" />
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

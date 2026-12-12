@@ -24,7 +24,15 @@ public static class HardwareInfo
     /// </summary>
     public static long SystemMemorySize = (long)KernelInterop.GetPhysicalMemoryBytes().Total / 1024 / 1024;
 
-    public readonly record struct GPUInfo(string Name, string DriverVersion, long Memory);
+    /// <summary>
+    ///     当前显示器刷新率（Hz）。0 表示检测不到。<br/>
+    ///     分支说明：取自 Win32_VideoController.CurrentRefreshRate —— 虚拟显示器驱动
+    ///     （远程控制软件装的 IDD 适配器）该字段为空，所以取有值的最大值即可，
+    ///     不会把虚拟设备的假刷新率算进来。多显示器时取最高的那个。
+    /// </summary>
+    public static int RefreshRate { get; private set; }
+
+    public readonly record struct GPUInfo(string Name, string DriverVersion, long Memory, int RefreshRate);
 
     /// <summary>
     /// 获取系统信息，例如 CPU 与 GPU，并存储到 CPUName 和 GPUs
@@ -61,6 +69,10 @@ public static class HardwareInfo
                     DriverVersion = queryObj["DriverVersion"]?.ToString() ?? "",
                     Memory = queryObj["AdapterRAM"] is not null and not DBNull
                         ? Convert.ToInt64(queryObj["AdapterRAM"]) / (1024 * 1024)
+                        : 0,
+                    // 刷新率：虚拟显示器该字段为空，真实显卡才有值
+                    RefreshRate = queryObj["CurrentRefreshRate"] is not null and not DBNull
+                        ? Convert.ToInt32(queryObj["CurrentRefreshRate"])
                         : 0
                 };
                 gpuList.Add(gpuInfo);
@@ -71,13 +83,23 @@ public static class HardwareInfo
             LogWrapper.Warn(ex, "获取 GPU 信息时出错");
         }
 
+        // 刷新率取所有**有值**的显卡里最高的那个：
+        // 虚拟显示器驱动返回 0，天然被排除；多显示器时取最高值比较保守，
+        // 宁可按高刷给建议，也好过按低刷把帧率上限压得过低。
+        var refreshRate = 0;
+        foreach (var gpu in gpuList)
+        {
+            if (gpu.RefreshRate > refreshRate) refreshRate = gpu.RefreshRate;
+        }
+
         lock (_Lock)
         {
             if (cpuName is not null)
                 CPUName = cpuName;
             if (gpuList.Count > 0)
                 GPUs = gpuList;
+            RefreshRate = refreshRate;
         }
-        LogWrapper.Info("已获取系统硬件信息");
+        LogWrapper.Info($"已获取系统硬件信息（刷新率 {refreshRate} Hz）");
     }
 }

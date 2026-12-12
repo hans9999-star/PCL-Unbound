@@ -205,6 +205,14 @@ public partial class PageLaunchLeft
     {
         if (ModLaunch.mcLaunchLoader.State == ModBase.LoadState.Loading)
             return;
+
+        // 分支说明：基岩版模式下「实例选择」改为选择已安装的基岩版版本
+        if (_isBedrockMode)
+        {
+            SelectBedrockVersion();
+            return;
+        }
+
         ModMain.frmMain.PageChange(FormMain.PageType.InstanceSelect);
     }
 
@@ -253,6 +261,11 @@ public partial class PageLaunchLeft
     {
         if (!BtnLaunch.IsLoaded)
             return;
+
+        // 分支说明：基岩版模式下左侧按钮与版本名由 SetBedrockMode 管理，
+        // 这里不能覆盖，否则启动状态刷新会把「启动基岩版」改回「启动游戏」并显示 Java 实例名。
+        if (_isBedrockMode) return;
+
         // 获取当前状态
         int currentState;
         if (!isLoadFinished || ModInstanceList.mcInstanceListLoader.State == ModBase.LoadState.Loading ||
@@ -372,6 +385,14 @@ public partial class PageLaunchLeft
     // 实例设置按钮
     private void BtnMore_Click(object sender, MouseButtonEventArgs e)
     {
+        // 分支说明：基岩版模式下「实例设置」进入基岩版实例管理（概览 / 模组 / 材质包），
+        // 不碰 Java 版的实例列表。
+        if (_isBedrockMode)
+        {
+            OpenBedrockInstanceManage();
+            return;
+        }
+
         if (ModLaunch.mcLaunchLoader.State == ModBase.LoadState.Loading)
             return;
         ModInstanceList.McMcInstanceSelected.Load();
@@ -385,6 +406,221 @@ public partial class PageLaunchLeft
 
         ModMain.frmMain.PageChange(FormMain.PageType.InstanceSetup);
     }
+
+    /// <summary>
+    ///     打开当前选中基岩版版本的实例管理。<br/>
+    ///     分支说明：没有选中版本时先取第一个已安装版本；一个都没装则提示。
+    /// </summary>
+    private void OpenBedrockInstanceManage()
+    {
+        _selectedBedrockVersion ??= ModBedrock.GetInstalled().FirstOrDefault();
+        if (_selectedBedrockVersion is null)
+        {
+            HintService.Hint(Lang.Text("Launch.Bedrock.NoInstalled"));
+            return;
+        }
+
+        PageBedrockInstanceLeft.Install = _selectedBedrockVersion;
+        ModMain.frmMain.PageChange(FormMain.PageType.BedrockInstance);
+    }
+
+    #region 基岩版模式
+
+    private bool _isBedrockMode;
+    private BedrockInstallation? _selectedBedrockVersion;
+
+    /// <summary>当前是否为基岩版模式。</summary>
+    public bool IsBedrockMode => _isBedrockMode;
+
+    /// <summary>
+    ///     启动页当前选中的基岩版版本。<br/>
+    ///     分支说明：公开给下载页 —— 下载材质包时优先装进该版本的数据目录。
+    /// </summary>
+    public BedrockInstallation? SelectedBedrockVersion => _selectedBedrockVersion;
+
+    /// <summary>
+    ///     切换基岩版模式。<br/>
+    ///     分支说明：基岩版模式下左侧账号区显示 **系统 Xbox 账号**（就是游戏会用的那个），
+    ///     启动按钮改为启动基岩版，实例选择改为选择已安装的基岩版版本；
+    ///     切回 Java 版时恢复原有的账号页。
+    /// </summary>
+    public void SetBedrockMode(bool bedrock)
+    {
+        if (_isBedrockMode == bedrock) return;
+        _isBedrockMode = bedrock;
+
+        if (bedrock)
+        {
+            ShowXboxAccount();
+            BtnLaunch.Text = Lang.Text("Launch.Bedrock.Launch");
+            BtnLaunch.IsEnabled = true;
+            // 分支说明：布局与 Java 版一致 —— 两个并排按钮「实例选择」+「实例设置」。
+            // 实例选择进入基岩版版本选择页，实例设置进入该版本的实例管理（概览/模组/材质包）。
+            BtnInstance.Text = Lang.Text("Launch.Home.SelectInstance");
+            BtnInstance.IsEnabled = true;
+            BtnMore.Text = Lang.Text("Launch.Home.InstanceSettings");
+            BtnMore.Visibility = Visibility.Visible;
+
+            // 分支说明：按钮下方的版本名必须跟着模式走 —— 否则会残留 Java 实例名（如 1.21.11-Fabric）
+            _ = UpdateBedrockVersionLabelAsync();
+        }
+        else
+        {
+            // 切回 Java 模式：清掉基岩版的选中状态
+            _selectedBedrockVersion = null;
+
+            // 关键：RefreshButtonsUI 内部有「状态未变化就跳过」的缓存判断。
+            // 基岩版模式下它的 UI 被 SetBedrockMode 改过，但缓存值没变，
+            // 不重置的话切回 Java 时会认为「没变化」而跳过刷新，导致文字残留。
+            btnLaunchState = -1;
+            btnLaunchVersion = null;
+            _btnLaunchLanguage = null;
+
+            // 关键 2：RefreshPage 也有同样的缓存 —— 它看 pageCurrent 没变就跳过。
+            // 基岩模式下 PanLogin 的内容被 ShowXboxAccount 换成了 Xbox 账号，
+            // 但 pageCurrent 仍是 Java 的页面类型，导致切回时账号区不恢复。
+            // 置为无效值强制重建页面。
+            pageCurrent = (PageType)(-1);
+
+            BtnMore.Visibility = Visibility.Visible;
+            // 恢复 Java 模式的「选择实例」文案（基岩模式下被改成「选择版本」）
+            BtnInstance.Text = Lang.Text("Launch.Home.SelectInstance");
+            RefreshPage(true);
+            RefreshButtonsUI();
+        }
+    }
+
+    /// <summary>
+    ///     更新启动按钮下方的版本名，显示当前选中的基岩版。<br/>
+    ///     分支说明：ListView 的 GetInstalled() 要起 PowerShell，放后台线程避免卡界面。
+    /// </summary>
+    private async Task UpdateBedrockVersionLabelAsync()
+    {
+        try
+        {
+            LabVersion.Text = Lang.Text("Launch.Bedrock.Loading");
+
+            var installed = await Task.Run(ModBedrock.GetInstalled);
+            if (!_isBedrockMode) return;   // 期间可能已切回 Java 模式
+
+            if (installed.Count == 0)
+            {
+                LabVersion.Text = Lang.Text("Launch.Bedrock.NoInstalled");
+                return;
+            }
+
+            // 已选版本还在就沿用，否则默认第一个
+            if (_selectedBedrockVersion is null ||
+                !installed.Any(v => v.Version == _selectedBedrockVersion.Version))
+                _selectedBedrockVersion = installed[0];
+
+            LabVersion.Text = $"{_selectedBedrockVersion.DisplayName} v{_selectedBedrockVersion.Version}";
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 更新版本名失败", ModBase.LogLevel.Developer);
+        }
+    }
+
+    /// <summary>在账号区显示系统级 Xbox 账号（未登录时给引导）。</summary>
+    private void ShowXboxAccount()
+    {
+        PanLogin.Children.Clear();
+
+        var panel = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+
+        var account = ModBedrockXbox.GetAccount();
+        if (account is null)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = Lang.Text("Launch.Bedrock.NotSignedIn"),
+                FontSize = 15,
+                FontWeight = FontWeights.Bold,
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = Lang.Text("Launch.Bedrock.NotSignedInDesc"),
+                FontSize = 12,
+                Opacity = 0.65,
+                TextWrapping = TextWrapping.Wrap,
+                TextAlignment = TextAlignment.Center,
+                MaxWidth = 240,
+                Margin = new Thickness(0, 6, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+        }
+        else
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = account.DisplayGamertag,
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = Lang.Text("Launch.Bedrock.XuidTag").Replace("%s", account.Xuid),
+                FontSize = 12,
+                Opacity = 0.6,
+                Margin = new Thickness(0, 6, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+        }
+
+        PanLogin.Children.Add(panel);
+    }
+
+    /// <summary>
+    ///     进入基岩版版本选择。<br/>
+    ///     分支说明：与 Java 版「实例选择」一样进入独立副页面
+    ///     （左栏来源分类 + 右栏版本卡片，见 <see cref="PageBedrockSelect" />），
+    ///     点条目即选中并返回启动页。
+    /// </summary>
+    private void SelectBedrockVersion()
+    {
+        ModMain.frmMain.PageChange(FormMain.PageType.BedrockSelect);
+    }
+
+    /// <summary>由选择页写回选中的基岩版版本（选择页点击条目后调用）。</summary>
+    public void SetSelectedBedrockVersion(BedrockInstallation installation)
+    {
+        if (installation is null) return;
+        _selectedBedrockVersion = installation;
+        if (_isBedrockMode)
+            LabVersion.Text = $"{installation.DisplayName} v{installation.Version}";
+        HintService.Hint($"{Lang.Text("Launch.Bedrock.Selected")} {installation.DisplayName} v{installation.Version}");
+    }
+
+    /// <summary>基岩版模式下启动选中的版本。</summary>
+    private void LaunchBedrock()
+    {
+        if (ModBedrock.IsRunning())
+        {
+            HintService.Hint(Lang.Text("Bedrock.AlreadyRunning"));
+            return;
+        }
+
+        _selectedBedrockVersion ??= ModBedrock.GetInstalled().FirstOrDefault();
+        if (_selectedBedrockVersion is null)
+        {
+            HintService.Hint(Lang.Text("Launch.Bedrock.NoInstalled"));
+            return;
+        }
+
+        if (ModBedrock.Launch(_selectedBedrockVersion))
+            HintService.Hint(Lang.Text("Bedrock.Launching").Replace("%s", _selectedBedrockVersion.DisplayName));
+        else
+            HintService.Hint(Lang.Text("Bedrock.LaunchFailed"));
+    }
+
+    #endregion
 
     /// <summary>
     ///     每 0.2s 执行一次，刷新启动的数据 UI 显示。
@@ -556,6 +792,13 @@ public partial class PageLaunchLeft
     // 启动游戏按钮
     private void BtnLaunch_Click(object sender, MouseButtonEventArgs e)
     {
+        // 分支说明：基岩版模式下启动按钮走基岩版启动流程
+        if (_isBedrockMode)
+        {
+            LaunchBedrock();
+            return;
+        }
+
         LaunchButtonClick();
     }
 

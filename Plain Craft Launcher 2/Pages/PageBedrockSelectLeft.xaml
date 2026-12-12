@@ -1,0 +1,23 @@
+<local:MyPageLeft
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+    x:Class="PCL.PageBedrockSelectLeft"
+    d:DesignWidth="152">
+    <!-- 分支说明：基岩版没有「文件夹」概念，左栏换成两个版本来源分类：
+         官方版本（商店正式/预览）与多版本实例（松散注册的独立包）。
+         观感与设置页左栏一致（分类标题 + 单选列表项）。 -->
+    <local:MyScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                          Style="{StaticResource ScrollViewerFullMargin}">
+        <StackPanel Margin="0,12,0,0" x:Name="PanItem">
+            <TextBlock Text="{DynamicResource Bedrock.Select.Left.Category}" Margin="13,5,5,3" Opacity="0.6" FontSize="12" />
+            <local:MyListItem x:Name="ItemOfficial" IsScaleAnimationEnabled="False" Tag="0" MinPaddingRight="35"
+                              Height="36" VerticalAlignment="Top" Title="{DynamicResource Bedrock.Select.Left.Official}"
+                              Type="RadioBox" Check="PageCheck" LogoScale="1" SvgIcon="lucide/store" />
+            <local:MyListItem x:Name="ItemInstances" IsScaleAnimationEnabled="False" Tag="1" MinPaddingRight="35"
+                              Height="36" VerticalAlignment="Top" Title="{DynamicResource Bedrock.Select.Left.Instances}"
+                              Type="RadioBox" Check="PageCheck" LogoScale="0.95" SvgIcon="lucide/layers" />
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageLeft>

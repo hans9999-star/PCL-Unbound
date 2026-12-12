@@ -1,0 +1,42 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PCL.PageBedrockSelect"
+    PanScroll="{Binding ElementName=PanBack}">
+    <!-- 分支说明：与 Java 版「实例选择」右栏（PageSelectRight）同一布局 ——
+         顶部搜索框 + 滚动卡片区 + 加载环卡片。卡片用 MyCard 可折叠，条目用高 42 的 MyListItem。 -->
+    <Grid>
+        <Grid x:Name="PanAllBack">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <local:MySearchBox x:Name="PanVerSearchBox" Margin="25,15,25,12" VerticalAlignment="Top"
+                                Grid.Row="0" />
+            <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  x:Name="PanBack" Grid.Row="1">
+                <StackPanel Name="PanMain" Margin="25,2,25,10" Grid.IsSharedSizeScope="True" />
+            </local:MyScrollViewer>
+            <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40" x:Name="PanEmpty"
+                          UseAnimation="False" Grid.Row="1" Visibility="Collapsed">
+                <StackPanel Margin="20,17">
+                    <TextBlock Name="LabEmptyTitle" Margin="0,0,0,9" HorizontalAlignment="Center"
+                               Text="{DynamicResource Bedrock.Select.Empty.Title}"
+                               FontSize="19" UseLayoutRounding="True" SnapsToDevicePixels="True"
+                               Foreground="{DynamicResource ColorBrush3}" />
+                    <Rectangle HorizontalAlignment="Stretch" Height="2" Fill="{DynamicResource ColorBrush3}" />
+                    <TextBlock Name="LabEmptyContent" Margin="10,15,10,5"
+                               Text="{DynamicResource Bedrock.Select.Empty.Message}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+        </Grid>
+        <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"
+                      x:Name="PanLoad" Margin="40">
+            <local:MyLoading Text="{DynamicResource Bedrock.Select.Loading}" Margin="20,20,20,17" x:Name="Load"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" AutoRun="False" />
+        </local:MyCard>
+    </Grid>
+</local:MyPageRight>

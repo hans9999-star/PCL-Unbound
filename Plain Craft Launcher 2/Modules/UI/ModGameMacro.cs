@@ -172,6 +172,111 @@ internal static partial class ModGameMacro
         SendMouse(up);
     }
 
+    /// <summary>按住鼠标键若干毫秒再松开。</summary>
+    public static async Task HoldMouseAsync(MouseButton button, int holdMs)
+    {
+        var (down, up) = button switch
+        {
+            MouseButton.Right => (MouseEventRightDown, MouseEventRightUp),
+            MouseButton.Middle => (MouseEventMiddleDown, MouseEventMiddleUp),
+            _ => (MouseEventLeftDown, MouseEventLeftUp)
+        };
+
+        SendMouse(down);
+        await Task.Delay(Math.Clamp(holdMs, 1, 60000)).ConfigureAwait(false);
+        SendMouse(up);
+    }
+
+    /// <summary>
+    ///     把鼠标键按下但不松开 —— 用于「按住拖动」的组合（配合 <see cref="MoveMouseAsync" />）。<br/>
+    ///     分支说明：录制到的拖动必须是「按下 → 移动 → 松开」三步，
+    ///     所以需要能把按下与松开分开发送。
+    /// </summary>
+    public static void MouseButtonDown(MouseButton button = MouseButton.Left)
+    {
+        SendMouse(button switch
+        {
+            MouseButton.Right => MouseEventRightDown,
+            MouseButton.Middle => MouseEventMiddleDown,
+            _ => MouseEventLeftDown
+        });
+    }
+
+    /// <summary>松开鼠标键。</summary>
+    public static void MouseButtonUp(MouseButton button = MouseButton.Left)
+    {
+        SendMouse(button switch
+        {
+            MouseButton.Right => MouseEventRightUp,
+            MouseButton.Middle => MouseEventMiddleUp,
+            _ => MouseEventLeftUp
+        });
+    }
+
+    /// <summary>
+    ///     相对移动鼠标。<br/>
+    ///     分支说明：用 MOUSEEVENTF_MOVE（相对位移）而不是绝对坐标 —— <br/>
+    ///     · 绝对坐标会把光标「瞬移」到某个位置，在游戏里表现为视角剧烈跳变；<br/>
+    ///     · 相对位移更接近真实拖动，也不会因为分辨率/窗口位置变化而失效。
+    /// </summary>
+    public static async Task MoveMouseAsync(int dx, int dy, int steps = 1, int stepDelayMs = 8)
+    {
+        steps = Math.Clamp(steps, 1, 200);
+
+        for (var i = 0; i < steps; i++)
+        {
+            // 把总位移平摊到多步，避免一次性大跳让游戏视角抽搐
+            var stepX = (int)Math.Round(dx / (double)steps);
+            var stepY = (int)Math.Round(dy / (double)steps);
+
+            var input = new Input
+            {
+                Type = InputMouse,
+                Data = new InputUnion
+                {
+                    Mouse = new MouseInput
+                    {
+                        Dx = stepX,
+                        Dy = stepY,
+                        MouseData = 0,
+                        Flags = MouseEventMove,
+                        Time = 0,
+                        ExtraInfo = IntPtr.Zero
+                    }
+                }
+            };
+            SendInput(1, [input], Marshal.SizeOf<Input>());
+
+            if (steps > 1) await Task.Delay(stepDelayMs).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>按住一个键若干毫秒再松开（长按）。</summary>
+    public static async Task HoldKeyAsync(ushort vk, int holdMs)
+    {
+        Key(vk, false);
+        await Task.Delay(Math.Clamp(holdMs, 1, 60000)).ConfigureAwait(false);
+        Key(vk, true);
+    }
+
+    /// <summary>
+    ///     组合长按：按下修饰键 → 按下主键 → 保持 → 松开主键 → 逆序松开修饰键。<br/>
+    ///     分支说明：顺序很重要。修饰键必须在主键之前按下、之后松开，
+    ///     否则游戏收到的就是「单独的某个键」而不是组合键。
+    /// </summary>
+    public static async Task HoldComboAsync(ushort[] modifiers, ushort vk, int holdMs)
+    {
+        foreach (var m in modifiers) Key(m, false);
+        await Task.Delay(30).ConfigureAwait(false);
+
+        Key(vk, false);
+        await Task.Delay(Math.Clamp(holdMs, 1, 60000)).ConfigureAwait(false);
+        Key(vk, true);
+
+        await Task.Delay(30).ConfigureAwait(false);
+        for (var i = modifiers.Length - 1; i >= 0; i--) Key(modifiers[i], true);
+    }
+
     /// <summary>连点若干次，用于挂机点怪之类的场景。</summary>
     public static async Task ClickRepeatedlyAsync(int times, int intervalMs, MouseButton button = MouseButton.Left)
     {
@@ -234,6 +339,19 @@ internal static partial class ModGameMacro
 
     #endregion
 
+    /// <summary>把游戏窗口切到前台（录制/执行前都要先做这一步）。</summary>
+    public static void BringGameToFront()
+    {
+        try
+        {
+            var handle = ModGameOverlay.GetGameWindow();
+            if (handle != IntPtr.Zero) SetForegroundWindow(handle);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Macro] 切换游戏到前台失败", ModBase.LogLevel.Developer);
+        }
+    }
     /// <summary>
     ///     在游戏窗口上执行一段宏。<br/>
     ///     执行前会把游戏切回前台并等一小会儿 —— 覆盖层刚关闭时焦点切换还没完成，

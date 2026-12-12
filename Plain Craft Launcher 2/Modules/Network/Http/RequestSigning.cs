@@ -21,13 +21,23 @@ public static class RequestSigning
     {
         client.Version = HttpVersion.Version20;
         client.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
-        if (Uri.TryCreate(url, UriKind.Absolute, out var parsedUri) 
+
+        var hasUri = Uri.TryCreate(url, UriKind.Absolute, out var parsedUri);
+
+        if (hasUri
             && (parsedUri.Host == "api.curseforge.com"
-            || parsedUri.Host == "edge.forgecdn.net"
-            || parsedUri.Host == "mediafilez.forgecdn.net"))
+                || parsedUri.Host == "edge.forgecdn.net"
+                || parsedUri.Host == "mediafilez.forgecdn.net"))
         {
             client.Headers.Add("x-api-key", Secrets.CurseForgeAPIKey);
         }
+
+        // 分支说明：assets1.xboxlive.cn（基岩版 GDK 直链所在 CDN）的防盗链会**拒绝任何带
+        // User-Agent 的请求**（403），实测不发 UA 才能 200。这是该 CDN 的服务器策略，
+        // 所以对这个域名跳过 UA 设置；其它域名保持原有逻辑不受影响。
+        if (hasUri && parsedUri.Host.Contains("xboxlive.cn", StringComparison.OrdinalIgnoreCase))
+            return;
+
         var userAgent = !string.IsNullOrEmpty(customUserAgent)
             ? customUserAgent
             : useBrowserUserAgent

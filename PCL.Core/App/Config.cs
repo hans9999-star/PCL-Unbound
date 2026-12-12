@@ -132,6 +132,18 @@ public static partial class Config
         /// </summary>
         [ConfigItem<bool>("ToolF11BorderlessFullscreen", true)] public partial bool F11BorderlessFullscreen { get; set; }
         /// <summary>
+        ///     启动前按硬件给出游戏内设置（options.txt）优化建议。
+        ///     只弹建议、由用户勾选后才写入，不会擅自改动。
+        /// </summary>
+        [ConfigItem<bool>("ToolGameSettingsAdvice", true)] public partial bool GameSettingsAdvice { get; set; }
+
+        /// <summary>
+        ///     记住「已经给过建议的实例」。
+        ///     每个实例只提醒一次：无论用户选「应用」还是「跳过」，都记下来，
+        ///     之后同一实例不再打扰。用换行分隔，方便人工查看与清理。
+        /// </summary>
+        [ConfigItem<string>("ToolGameSettingsAdviceSeen", "", ConfigSource.Local)] public partial string GameSettingsAdviceSeen { get; set; }
+        /// <summary>
         ///     只允许运行一个启动器实例。再次启动会把已有窗口激活并退出本次启动。
         ///     关掉即恢复多开（本分支原有的行为）。
         /// </summary>
