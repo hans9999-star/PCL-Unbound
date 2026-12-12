@@ -336,7 +336,7 @@ internal static class ModBulkUpdate
     /// <summary>
     ///     一键升级游戏本体：<br/>
     ///     ① 在最新版本下安装一个**原版**新实例；<br/>
-    ///     ② 把旧实例的 mods / 资源包 / 存档复制到新实例的内容目录；<br/>
+    ///     ② 把旧实例的 mods / 资源包复制到新实例的内容目录；<br/>
     ///     ③ 对新实例执行一键更新，把每个内容升到各自的最新版。<br/>
     ///     分支说明：<br/>
     ///     · Minecraft 没有「原地升级」，PCL 也没有该接口 —— 新建实例是唯一正路，所以这里是「重装 + 迁移 + 更新」。<br/>
@@ -419,7 +419,10 @@ internal static class ModBulkUpdate
         var copied = 0;
         if (!string.Equals(oldRoot, newRoot, StringComparison.OrdinalIgnoreCase))
         {
-            foreach (var folder in new[] { "mods", "resourcepacks", "saves", "PCL" })
+            // 分支说明：只迁移 mods 与资源包。
+            // 存档跨版本不兼容（新 MC 不一定能打开旧存档，且可能写坏），故不自动复制；
+            // 用户如需保留，可手动把旧实例 saves 文件夹复制过去。
+            foreach (var folder in new[] { "mods", "resourcepacks" })
             {
                 var src = Path.Combine(oldRoot, folder);
                 if (!Directory.Exists(src)) continue;

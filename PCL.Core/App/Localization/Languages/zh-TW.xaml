@@ -1081,7 +1081,7 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.AlreadyExists">偵測到已存在該版本實例。升級將改為遷移現有內容並繼續更新，是否繼續？</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoLatest">暫時無法取得最新正式版，請檢查網路後重試</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NotOutdated">目前實例的原版版本已是最新，無需升級</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">將新建並安裝最新正式版 {1}（目前為 {0}），並把舊實例的 Mod、材質包與存檔遷移到新實例，隨後統一更新到各自最新版。&#xA;注意：Forge/Fabric 等載入器與遊戲版本強綁定，**不會**自動遷移；若舊實例使用了載入器，升級後請到下載頁為新實例安裝對應載入器，Mod 才能使用。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">將新建並安裝最新正式版 {1}（目前為 {0}），並把舊實例的 Mod 與材質包遷移到新實例，隨後統一更新到各自最新版。&#xA;注意：Forge/Fabric 等載入器與遊戲版本強綁定，**不會**自動遷移；若舊實例使用了載入器，升級後請到下載頁為新實例安裝對應載入器，Mod 才能使用。</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Failed">升級失敗，請檢查任務管理中的詳細錯誤</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">新實例安裝完成，內容已是最新版</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">升級遊戲本體至 {0}</sys:String>
