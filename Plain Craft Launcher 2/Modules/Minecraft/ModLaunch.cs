@@ -80,9 +80,19 @@ public static class ModLaunch
         if (!string.IsNullOrEmpty(checkResult))
             throw new ArgumentException(checkResult);
 
-        // 分支说明：原版在此处按启动次数弹出赞助劝导（BETA 构建），
-        // 以及要求已购买正版才允许启动（否则强制进入试玩模式或直接中止启动）。
-        // 本分支已移除全部赞助劝导与正版购买劝导，任何账户类型均可直接启动游戏。
+        // 分支说明：本分支已移除「强制正版 / 强制试玩」—— 任何账户类型均可直接启动。
+        // 但按用户要求**保留 Minecraft 正版购买劝导**，且只在累计启动游戏
+        // ≥ 10000 次后触发（原版是每次非正版启动都弹），不对未购买的用户做任何启动限制。
+        if (!ProfileService.HasMicrosoftProfile && States.System.LaunchCount >= 10000)
+        {
+            if (ModMain.MyMsgBox(
+                    Lang.Text("Minecraft.Launch.PurchaseHint.Message"),
+                    Lang.Text("Minecraft.Launch.PurchaseHint.Title"),
+                    Lang.Text("Minecraft.Launch.PurchaseHint.Purchase"),
+                    Lang.Text("Minecraft.Launch.PurchaseHint.Later")) == 1)
+                ModBase.OpenWebsite(
+                    "https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj");
+        }
     }
 
     #endregion
@@ -2507,6 +2517,10 @@ public static class ModLaunch
         // 而 Minecraft 默认失焦即弹暂停菜单，会把玩家打断。
         // 启动前把游戏自带的「失焦自动暂停」关掉，不需要注入或钩子。
         ModGameOverlay.EnsurePauseOnLostFocusDisabled(ModInstanceList.McMcInstanceSelected);
+
+        // 按硬件给出游戏内设置建议（只建议不擅自改；用户勾选后才写 options.txt）
+        if (Config.Tool.GameSettingsAdvice)
+            ModGameSettingsAdvisorUi.MaybeAdvise(ModInstanceList.McMcInstanceSelected);
 
         // 让游戏以窗口化启动：真全屏会绕过 DWM，游戏内覆盖层无法显示
         ModGameFullscreen.EnsureWindowedMode(ModInstanceList.McMcInstanceSelected);
