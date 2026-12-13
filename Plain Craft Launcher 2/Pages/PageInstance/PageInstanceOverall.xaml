@@ -127,13 +127,13 @@
                     </Grid>
                     <WrapPanel Margin="0,-5,-20,0">
                         <local:MyButton x:Name="BtnBackupApply" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
-                                        Height="35" ColorType="Highlight" Click="BtnBackupApply_Click"
+                                        Height="35" ColorType="Highlight"
                                         Text="{DynamicResource Instance.Overall.WorldBackup.Apply}" />
                         <local:MyButton x:Name="BtnBackupNow" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
-                                        Height="35" Click="BtnBackupNow_Click"
+                                        Height="35"
                                         Text="{DynamicResource Instance.Overall.WorldBackup.Now}" />
                         <local:MyButton x:Name="BtnBackupOpen" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
-                                        Height="35" Click="BtnBackupOpen_Click"
+                                        Height="35"
                                         Text="{DynamicResource Instance.Overall.WorldBackup.OpenFolder}" />
                     </WrapPanel>
                 </StackPanel>
@@ -146,7 +146,7 @@
                                Text="{DynamicResource Instance.Overall.Clone.Hint}" />
                     <WrapPanel Margin="0,-5,-20,0">
                         <local:MyButton x:Name="BtnClone" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
-                                        Height="35" ColorType="Highlight" Click="BtnClone_Click"
+                                        Height="35" ColorType="Highlight"
                                         Text="{DynamicResource Instance.Overall.Clone.Button}" />
                     </WrapPanel>
                 </StackPanel>
@@ -158,13 +158,11 @@
                                Text="{DynamicResource Instance.Overall.BulkUpdate.Idle}" />
                     <WrapPanel Margin="0,-5,-20,0">
                         <local:MyButton x:Name="BtnBulkScan" Text="{DynamicResource Instance.Overall.BulkUpdate.Scan}" MinWidth="140" Padding="13,0"
-                                        Margin="0,7,20,0" Height="35" Click="BtnBulkScan_Click" />
+                                        Margin="0,7,20,0" Height="35" />
                         <local:MyButton x:Name="BtnBulkUpdate" Text="{DynamicResource Instance.Overall.BulkUpdate.Apply}" MinWidth="140" Padding="13,0"
-                                        Margin="0,7,20,0" Height="35" ColorType="Highlight" IsEnabled="False"
-                                        Click="BtnBulkUpdate_Click" />
+                                        Margin="0,7,20,0" Height="35" ColorType="Highlight" IsEnabled="False" />
                         <local:MyButton x:Name="BtnGameUpdate" Text="{DynamicResource Instance.Overall.BulkUpdate.Game}" MinWidth="140" Padding="13,0"
-                                        Margin="0,7,20,0" Height="35"
-                                        Click="BtnGameUpdate_Click" />
+                                        Margin="0,7,20,0" Height="35" />
                     </WrapPanel>
                 </StackPanel>
             </local:MyCard>

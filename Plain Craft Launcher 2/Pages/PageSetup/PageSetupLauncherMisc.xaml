@@ -205,10 +205,10 @@
 
                 <StackPanel Orientation="Horizontal">
                     <local:MyButton x:Name="BtnSyncRefresh" MinWidth="140" Padding="13,0" Margin="0,0,20,0"
-                                    Height="35" Click="BtnSyncRefresh_Click"
+                                    Height="35"
                                     Text="{DynamicResource Common.Action.Refresh}" />
                     <local:MyButton x:Name="BtnSyncApply" MinWidth="140" Padding="13,0" Margin="0,0,20,0"
-                                    Height="35" ColorType="Highlight" Click="BtnSyncApply_Click"
+                                    Height="35" ColorType="Highlight"
                                     Text="{DynamicResource Setup.Misc.SettingsSync.Apply}" />
                 </StackPanel>
             </StackPanel>
