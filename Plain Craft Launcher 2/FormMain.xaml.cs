@@ -1689,6 +1689,10 @@ public partial class FormMain
 
         /// <summary>插件管理（分支新增，与「模组」并列的独立分类）。</summary>
         VersionPlugin = 13,
+
+        /// <summary>按键管理（分支新增）。</summary>
+        VersionKeyBind = 14,
+
         VersionSavesInfo = 0,
         VersionSavesDatapack = 1
     }

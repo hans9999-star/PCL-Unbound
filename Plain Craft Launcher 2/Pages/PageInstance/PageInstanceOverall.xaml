@@ -102,6 +102,56 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <!-- 分支说明：世界自动备份 —— 按用户设定的间隔定时备份存档。 -->
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Instance.Overall.WorldBackup.Title}" x:Name="PanWorldBackup">
+                <StackPanel Margin="25,40,25,15">
+                    <TextBlock x:Name="LabWorldBackupHint" Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.75" />
+                    <Grid Margin="0,2,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="WB" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="WB" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Instance.Overall.WorldBackup.Interval}" />
+                        <local:MyTextBox Grid.Column="2" x:Name="TextBackupInterval" Width="70" Height="28"
+                                         HorizontalAlignment="Left" />
+                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Margin="16,0,0,0"
+                                   Text="{DynamicResource Instance.Overall.WorldBackup.Minutes}" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Margin="24,0,0,0"
+                                   Text="{DynamicResource Instance.Overall.WorldBackup.Keep}" />
+                        <local:MyTextBox Grid.Column="5" x:Name="TextBackupKeep" Width="70" Height="28"
+                                         HorizontalAlignment="Left" />
+                    </Grid>
+                    <WrapPanel Margin="0,-5,-20,0">
+                        <local:MyButton x:Name="BtnBackupApply" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" ColorType="Highlight" Click="BtnBackupApply_Click"
+                                        Text="{DynamicResource Instance.Overall.WorldBackup.Apply}" />
+                        <local:MyButton x:Name="BtnBackupNow" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" Click="BtnBackupNow_Click"
+                                        Text="{DynamicResource Instance.Overall.WorldBackup.Now}" />
+                        <local:MyButton x:Name="BtnBackupOpen" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" Click="BtnBackupOpen_Click"
+                                        Text="{DynamicResource Instance.Overall.WorldBackup.OpenFolder}" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <!-- 分支说明：一键克隆当前实例（完整复制，含存档）。 -->
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Instance.Overall.Clone.Title}" x:Name="PanClone">
+                <StackPanel Margin="25,40,25,15">
+                    <TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.75"
+                               Text="{DynamicResource Instance.Overall.Clone.Hint}" />
+                    <WrapPanel Margin="0,-5,-20,0">
+                        <local:MyButton x:Name="BtnClone" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" ColorType="Highlight" Click="BtnClone_Click"
+                                        Text="{DynamicResource Instance.Overall.Clone.Button}" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
             <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Instance.Overall.BulkUpdate.Title}" x:Name="PanBulkUpdate">
                 <StackPanel Margin="25,40,25,15">
                     <TextBlock x:Name="LabBulkUpdateHint" Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.75"

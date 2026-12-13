@@ -152,6 +152,29 @@ public static partial class Config
     }
 
     /// <summary>
+    /// 实例与世界相关设置（分支新增）。
+    /// </summary>
+    [ConfigGroup("Setting")] partial class SettingConfigGroup
+    {
+        /// <summary>
+        ///     世界（存档）自动备份间隔，单位分钟。0 表示关闭。<br/>
+        ///     分支说明：由用户在设置页自行填写，不按启动前固定触发。
+        /// </summary>
+        [ConfigItem<int>("SettingWorldBackupInterval", 0)] public partial int WorldBackupIntervalMinutes { get; set; }
+
+        /// <summary>
+        ///     每个实例保留的存档备份份数（超出删最旧的）。
+        /// </summary>
+        [ConfigItem<int>("SettingWorldBackupKeep", 20)] public partial int WorldBackupKeepCount { get; set; }
+
+        /// <summary>
+        ///     「一键同步游戏内设置」时用作源实例的实例路径。
+        ///     为空时使用当前选中的实例。
+        /// </summary>
+        [ConfigItem<string>("SettingGameSettingsSyncSource", "")] public partial string GameSettingsSyncSource { get; set; }
+    }
+
+    /// <summary>
     /// 更新配置。
     /// </summary>
     [ConfigGroup("Update")] partial class UpdateConfigGroup

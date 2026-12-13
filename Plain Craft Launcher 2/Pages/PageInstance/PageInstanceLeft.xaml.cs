@@ -355,6 +355,12 @@ public partial class PageInstanceLeft : IRefreshable
                     ModMain.frmInstanceServer = new PageInstanceServer();
                 return ModMain.frmInstanceServer;
             }
+            case FormMain.PageSubType.VersionKeyBind:
+            {
+                if (ModMain.frmInstanceKeyBind is null)
+                    ModMain.frmInstanceKeyBind = new PageInstanceKeyBind();
+                return ModMain.frmInstanceKeyBind;
+            }
 
             default:
             {

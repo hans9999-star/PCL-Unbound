@@ -108,6 +108,9 @@ public partial class Application
                     File.Delete(oldLogFile);
             }
 
+            // 分支说明：世界自动备份定时器（间隔 0 时 Start 内部会直接返回）
+            ModWorldBackup.Start();
+
             // 计时
             ModBase.Log("[Start] 第一阶段加载用时：" + (TimeUtils.GetTimeTick() - ModBase.applicationStartTick) + " ms");
             ModBase.applicationStartTick = TimeUtils.GetTimeTick();

@@ -188,6 +188,22 @@
                     </x:Array>
                 </local:MyListItem.Buttons>
             </local:MyListItem>
+            <!-- 分支说明：按键管理，直接读写 options.txt 里的 key_* 绑定。 -->
+            <local:MyListItem x:Name="ItemKeyBind" LogoScale="0.9" IsScaleAnimationEnabled="False" Type="RadioBox"
+                              Check="PageCheck"
+                              MinPaddingRight="35" Height="36" VerticalAlignment="Top"
+                              Title="{DynamicResource Instance.Left.KeyBind}" Tag="14"
+                              SvgIcon="lucide/keyboard">
+                <local:MyListItem.Buttons>
+                    <x:Array Type="{x:Type local:MyIconButton}">
+                        <local:MyIconButton Tag="14" ToolTip="{DynamicResource Common.Action.Refresh}"
+                                            ToolTipService.Placement="Right"
+                                            ToolTipService.InitialShowDelay="200" ToolTipService.VerticalOffset="-1"
+                                            Click="RefreshButton_Click" LogoScale="0.85"
+                                            SvgIcon="lucide/refresh-cw" />
+                    </x:Array>
+                </local:MyListItem.Buttons>
+            </local:MyListItem>
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageLeft>

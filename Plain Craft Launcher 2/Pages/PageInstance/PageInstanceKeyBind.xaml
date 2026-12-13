@@ -1,0 +1,37 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PCL.PageInstanceKeyBind"
+    PanScroll="{Binding ElementName=PanBack}">
+    <!-- 分支说明：按键管理。读写该实例 options.txt 中的 key_* 绑定。
+         游戏运行时文件被占用，只能查看不能写，所以顶部有状态提示。 -->
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="{DynamicResource Instance.KeyBind.Title}">
+                <StackPanel Margin="25,40,25,15">
+                    <TextBlock x:Name="LabHint" Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.75"
+                               Text="{DynamicResource Instance.KeyBind.Hint}" />
+                    <WrapPanel Margin="0,-5,-20,7">
+                        <local:MyButton x:Name="BtnRefresh" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" Click="BtnRefresh_Click"
+                                        Text="{DynamicResource Common.Action.Refresh}" />
+                        <local:MyButton x:Name="BtnSave" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" ColorType="Highlight" IsEnabled="False"
+                                        Click="BtnSave_Click"
+                                        Text="{DynamicResource Instance.KeyBind.Save}" />
+                        <local:MyButton x:Name="BtnReset" MinWidth="140" Padding="13,0" Margin="0,7,20,0"
+                                        Height="35" Click="BtnReset_Click"
+                                        Text="{DynamicResource Instance.KeyBind.Reset}" />
+                    </WrapPanel>
+                    <local:MySearchBox x:Name="PanSearch" Margin="0,12,0,0" />
+                    <StackPanel x:Name="PanList" Margin="0,8,0,0" />
+                    <TextBlock x:Name="LabEmpty" Margin="0,20,0,10" Opacity="0.65" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" Visibility="Collapsed" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

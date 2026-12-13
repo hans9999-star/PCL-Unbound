@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -49,7 +50,153 @@ public partial class PageInstanceOverall
         BtnBulkScan.Click += BtnBulkScan_Click;
         BtnBulkUpdate.Click += BtnBulkUpdate_Click;
         BtnGameUpdate.Click += BtnGameUpdate_Click;
+        BtnBackupApply.Click += BtnBackupApply_Click;
+        BtnBackupNow.Click += BtnBackupNow_Click;
+        BtnBackupOpen.Click += BtnBackupOpen_Click;
+        BtnClone.Click += BtnClone_Click;
     }
+
+    #region 世界自动备份
+
+    /// <summary>刷新备份区：显示当前配置与已有备份数量。</summary>
+    private void RefreshWorldBackup()
+    {
+        var minutes = Config.Setting.WorldBackupIntervalMinutes;
+        var keep = Config.Setting.WorldBackupKeepCount;
+        TextBackupInterval.Text = minutes.ToString();
+        TextBackupKeep.Text = keep.ToString();
+
+        var instance = PageInstanceLeft.McInstance;
+        var backups = instance is null ? new List<FileInfo>() : ModWorldBackup.ListBackups(instance);
+        LabWorldBackupHint.Text = minutes <= 0
+            ? Lang.Text("Instance.Overall.WorldBackup.Disabled", backups.Count)
+            : Lang.Text("Instance.Overall.WorldBackup.Status", minutes, keep, backups.Count);
+    }
+
+    private void BtnBackupApply_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!int.TryParse(TextBackupInterval.Text?.Trim(), out var minutes) || minutes < 0 || minutes > 1440)
+        {
+            HintService.Hint(Lang.Text("Instance.Overall.WorldBackup.BadInterval"), HintType.Error);
+            return;
+        }
+
+        if (!int.TryParse(TextBackupKeep.Text?.Trim(), out var keep) || keep < 1 || keep > 500)
+        {
+            HintService.Hint(Lang.Text("Instance.Overall.WorldBackup.BadKeep"), HintType.Error);
+            return;
+        }
+
+        Config.Setting.WorldBackupIntervalMinutes = minutes;
+        Config.Setting.WorldBackupKeepCount = keep;
+        ModWorldBackup.Reload();
+        RefreshWorldBackup();
+        HintService.Hint(minutes <= 0
+            ? Lang.Text("Instance.Overall.WorldBackup.SavedOff")
+            : Lang.Text("Instance.Overall.WorldBackup.Saved", minutes), HintType.Success);
+    }
+
+    private void BtnBackupNow_Click(object sender, MouseButtonEventArgs e)
+    {
+        var instance = PageInstanceLeft.McInstance;
+        if (instance is null) return;
+
+        BtnBackupNow.IsEnabled = false;
+        ModBase.RunInNewThread(() =>
+        {
+            var result = ModWorldBackup.BackupNow(instance);
+            ModBase.RunInUi(() =>
+            {
+                BtnBackupNow.IsEnabled = true;
+                if (result is null)
+                    HintService.Hint(Lang.Text("Instance.Overall.WorldBackup.NowFailed"), HintType.Error);
+                else
+                    HintService.Hint(Lang.Text("Instance.Overall.WorldBackup.NowOk", Path.GetFileName(result)),
+                        HintType.Success);
+                RefreshWorldBackup();
+            });
+        }, "World Backup Now", ThreadPriority.BelowNormal);
+    }
+
+    private void BtnBackupOpen_Click(object sender, MouseButtonEventArgs e)
+    {
+        var instance = PageInstanceLeft.McInstance;
+        if (instance is null) return;
+
+        var dir = ModWorldBackup.GetBackupDir(instance);
+        try
+        {
+            Directory.CreateDirectory(dir);
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"\"{dir}\"",
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[WorldBackup] 打开备份目录失败", ModBase.LogLevel.Hint);
+        }
+    }
+
+    #endregion
+
+    #region 克隆实例
+
+    private void BtnClone_Click(object sender, MouseButtonEventArgs e)
+    {
+        var instance = PageInstanceLeft.McInstance;
+        if (instance is null) return;
+
+        // 让用户输入新实例名
+        var defaultName = instance.Name + "-副本";
+        var newName = ModMain.MyMsgBoxInput(
+            Lang.Text("Instance.Overall.Clone.Title"),
+            Lang.Text("Instance.Overall.Clone.Hint"),
+            defaultName);
+        if (string.IsNullOrWhiteSpace(newName)) return;
+
+        newName = newName.Trim();
+        if (string.Equals(newName, instance.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            HintService.Hint(Lang.Text("Instance.Overall.Clone.SameName"), HintType.Error);
+            return;
+        }
+
+        if (ModMain.MyMsgBox(
+                Lang.Text("Instance.Overall.Clone.Confirm", instance.Name, newName),
+                Lang.Text("Instance.Overall.Clone.Title"),
+                Lang.Text("Instance.Overall.Clone.Button"),
+                Lang.Text("Common.Action.Cancel")) != 1)
+            return;
+
+        var cloneLoader = new ModLoader.LoaderCombo<string>(
+            Lang.Text("Instance.Overall.Clone.Task", newName),
+            [
+                new ModLoader.LoaderTask<int, string>(
+                    Lang.Text("Instance.Overall.Clone.Task", newName),
+                    task => task.output = ModInstanceClone.Clone(instance, newName))
+            ]);
+        cloneLoader.OnStateChanged = obj =>
+        {
+            var l = (ModLoader.LoaderBase)obj;
+            switch (l.State)
+            {
+                case ModBase.LoadState.Finished:
+                    HintService.Hint(Lang.Text("Instance.Overall.Clone.Ok", newName), HintType.Success);
+                    break;
+                case ModBase.LoadState.Failed:
+                    HintService.Hint(Lang.Text("Instance.Overall.Clone.Failed", l.Error.Message), HintType.Error);
+                    break;
+            }
+        };
+        cloneLoader.Start();
+        ModLoader.LoaderTaskbarAdd(cloneLoader);
+        ModMain.frmMain?.BtnExtraDownload.ShowRefresh();
+    }
+
+    #endregion
 
     #region 一键更新
 
@@ -215,6 +362,8 @@ public partial class PageInstanceOverall
         ModMain.frmMain.PageNameRefresh();
         // 刷新实例信息
         GetInstanceInfo();
+        // 刷新世界备份区
+        RefreshWorldBackup();
         // 刷新一键更新区的可用性：未开启版本隔离时禁止升级游戏本体
         // （此时 mods / resourcepacks 由所有实例共享，升级会连带改动旧实例）
         var isolated = ModBulkUpdate.IsInstanceIsolated(instance);

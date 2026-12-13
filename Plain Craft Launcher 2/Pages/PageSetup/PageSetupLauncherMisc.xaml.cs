@@ -24,7 +24,93 @@ public partial class PageSetupLauncherMisc
         InitializeComponent();
         Loaded += PageSetupLink_Loaded;
         Loaded += (_, _) => Reload();
+        BtnSyncRefresh.Click += BtnSyncRefresh_Click;
+        BtnSyncApply.Click += BtnSyncApply_Click;
     }
+
+    #region 游戏内设置同步
+
+    /// <summary>下拉框里的选项：实例名 → 实例。</summary>
+    private readonly List<McInstance> _syncInstances = [];
+
+    /// <summary>刷新源实例下拉框与说明。</summary>
+    private void RefreshSyncSource()
+    {
+        ComboSyncSource.Items.Clear();
+        _syncInstances.Clear();
+
+        var instances = ModInstanceList.mcInstanceList.Values.SelectMany(l => l).ToList();
+        foreach (var instance in instances)
+        {
+            _syncInstances.Add(instance);
+            ComboSyncSource.Items.Add(new MyComboBoxItem { Content = instance.Name });
+        }
+
+        // 优先选中上次用的源实例
+        var saved = Config.Setting.GameSettingsSyncSource;
+        var index = 0;
+        if (!string.IsNullOrEmpty(saved))
+        {
+            var found = _syncInstances.FindIndex(i =>
+                string.Equals(i.PathInstance, saved, StringComparison.OrdinalIgnoreCase));
+            if (found >= 0) index = found;
+        }
+
+        if (_syncInstances.Count > 0)
+            ComboSyncSource.SelectedIndex = index;
+
+        LabSyncHint.Text = Lang.Text("Setup.Misc.SettingsSync.Hint", _syncInstances.Count);
+    }
+
+    private void BtnSyncRefresh_Click(object sender, MouseButtonEventArgs e)
+    {
+        ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,
+            ModLoader.LoaderFolderRunType.ForceRun, 1, "versions\\", waitForExit: true);
+        RefreshSyncSource();
+        HintService.Hint(Lang.Text("Setup.Misc.SettingsSync.Refreshed"));
+    }
+
+    private void BtnSyncApply_Click(object sender, MouseButtonEventArgs e)
+    {
+        var index = ComboSyncSource.SelectedIndex;
+        if (index < 0 || index >= _syncInstances.Count) return;
+
+        var source = _syncInstances[index];
+        var targets = _syncInstances.Where(i => !ReferenceEquals(i, source)).ToList();
+        if (targets.Count == 0)
+        {
+            HintService.Hint(Lang.Text("Setup.Misc.SettingsSync.NoTargets"), HintType.Error);
+            return;
+        }
+
+        if (ModMain.MyMsgBox(
+                Lang.Text("Setup.Misc.SettingsSync.Confirm", source.Name, targets.Count),
+                Lang.Text("Setup.Misc.SettingsSync.Title"),
+                Lang.Text("Setup.Misc.SettingsSync.Apply"),
+                Lang.Text("Common.Action.Cancel"), isWarn: true) != 1)
+            return;
+
+        Config.Setting.GameSettingsSyncSource = source.PathInstance;
+
+        BtnSyncApply.IsEnabled = false;
+        ModBase.RunInNewThread(() =>
+        {
+            var result = ModGameSettingsSync.Sync(source, targets);
+            ModBase.RunInUi(() =>
+            {
+                BtnSyncApply.IsEnabled = true;
+                if (result.Failed.Count > 0)
+                    HintService.Hint(
+                        Lang.Text("Setup.Misc.SettingsSync.DoneWithFailure", result.Synced.Count,
+                            result.Failed.Count), HintType.Error);
+                else
+                    HintService.Hint(Lang.Text("Setup.Misc.SettingsSync.Done", result.Synced.Count),
+                        HintType.Success);
+            });
+        }, "Game Settings Sync", ThreadPriority.BelowNormal);
+    }
+
+    #endregion
 
     private void PageSetupLink_Loaded(object sender, RoutedEventArgs e)
     {
@@ -70,6 +156,16 @@ public partial class PageSetupLauncherMisc
         CheckDebugSkipCopy.Checked = Config.Debug.DontCopy;
         CheckDebugMode.Checked = Config.Debug.Enabled;
         CheckDebugDelay.Checked = Config.Debug.AddRandomDelay;
+
+        // 游戏内设置同步：刷新源实例下拉框
+        try
+        {
+            RefreshSyncSource();
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[SettingsSync] 刷新实例列表失败", ModBase.LogLevel.Debug);
+        }
     }
 
     // 初始化

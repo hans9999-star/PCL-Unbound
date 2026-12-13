@@ -183,6 +183,37 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+        <!-- 分支说明：一键把某个实例的游戏内设置（options.txt）同步到其它所有实例。 -->
+        <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.Misc.SettingsSync.Title}">
+            <StackPanel Margin="20,36,20,20">
+                <TextBlock Text="{DynamicResource Setup.Misc.SettingsSync.Description}" TextWrapping="Wrap"
+                           LineHeight="20" Margin="0,0,0,12"
+                           Foreground="{DynamicResource ColorBrushGray2}" />
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MinWidth="96" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Setup.Misc.SettingsSync.Source}" VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+                    <local:MyComboBox Grid.Column="1" x:Name="ComboSyncSource" HorizontalAlignment="Left"
+                                      MinWidth="260" />
+                </Grid>
+
+                <TextBlock x:Name="LabSyncHint" Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.75" />
+
+                <StackPanel Orientation="Horizontal">
+                    <local:MyButton x:Name="BtnSyncRefresh" MinWidth="140" Padding="13,0" Margin="0,0,20,0"
+                                    Height="35" Click="BtnSyncRefresh_Click"
+                                    Text="{DynamicResource Common.Action.Refresh}" />
+                    <local:MyButton x:Name="BtnSyncApply" MinWidth="140" Padding="13,0" Margin="0,0,20,0"
+                                    Height="35" ColorType="Highlight" Click="BtnSyncApply_Click"
+                                    Text="{DynamicResource Setup.Misc.SettingsSync.Apply}" />
+                </StackPanel>
+            </StackPanel>
+        </local:MyCard>
+
         <!-- 分支说明：AI 崩溃日志分析的可配置项。
              端点默认是本机 OpenAI 兼容服务，别人用需要改成自己的地址。 -->
         <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.Misc.Ai.Title}">

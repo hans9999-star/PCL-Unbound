@@ -105,6 +105,8 @@ public static class ModMain
     public static PageInstanceInstall? frmInstanceInstall;
     public static PageInstanceExport? frmInstanceExport;
     public static PageInstanceServer? frmInstanceServer;
+    /// <summary>实例的按键管理页（分支新增）。</summary>
+    public static PageInstanceKeyBind? frmInstanceKeyBind;
     public static PageInstanceSavesLeft? frmInstanceSavesLeft;
     public static PageInstanceSavesInfo? frmInstanceSavesInfo;
     public static PageInstanceSavesDatapack? frmInstanceSavesDatapack;
