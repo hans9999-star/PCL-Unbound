@@ -1,0 +1,19 @@
+<!-- @license lucide-static v1.17.0 - ISC -->
+<svg
+  class="lucide lucide-bedrock"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <!-- 等轴立方体（Minecraft 方块）：实心轮廓 + 三条可见面分线 -->
+  <path d="M12 4 L20 9 L20 17 L12 20 L4 17 L4 9 Z" fill="currentColor" stroke="none" />
+  <path d="M20 9 L12 12" />
+  <path d="M4 9 L12 12" />
+  <path d="M12 12 L12 20" />
+</svg>

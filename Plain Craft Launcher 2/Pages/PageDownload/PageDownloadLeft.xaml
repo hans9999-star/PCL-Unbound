@@ -28,8 +28,7 @@
                               Check="PageCheck"
                               Tag="20" MinPaddingRight="35" Height="36" VerticalAlignment="Top"
                               Title="{DynamicResource Download.Left.Bedrock}"
-                              LogoScale="0.9"
-                              Logo="M512,140L896,408L512,676L128,408Z M128,408L512,676L512,920L128,664Z M896,408L512,676L512,920L896,664Z" />
+                              SvgIcon="lucide/bedrock" />
 
             <TextBlock Text="{DynamicResource Download.Left.CommunityResources}" Margin="13,10,5,4" Opacity="0.6"
                        FontSize="12" />
