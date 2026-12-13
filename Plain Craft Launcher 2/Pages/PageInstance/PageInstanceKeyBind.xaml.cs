@@ -261,16 +261,9 @@ public partial class PageInstanceKeyBind
     }
 
     /// <summary>
-    ///     把 <c>key_jump</c> 这类内部键名转成用户能看懂的名字。<br/>
-    ///     有本地化条目就用条目，没有就回退成去掉 <c>key_</c> 前缀的原名。
+    ///     把 <c>key_key.jump</c> 这类内部键名转成用户能看懂的名字。<br/>
+    ///     具体查表在 <see cref="ModKeyBindingNames" />：覆盖原版全部按键与常见模组，
+    ///     表里没有的键回退为可读化的内部名。
     /// </summary>
-    private static string DisplayName(string key)
-    {
-        var translationKey = "Instance.KeyBind.Name." + key;
-        var text = Lang.Text(translationKey);
-        // 资源缺失时 Lang.Text 返回键本身，此时回退
-        if (text == translationKey)
-            return key.StartsWith("key_", StringComparison.OrdinalIgnoreCase) ? key[4..] : key;
-        return text;
-    }
+    private static string DisplayName(string key) => ModKeyBindingNames.GetDisplayName(key);
 }

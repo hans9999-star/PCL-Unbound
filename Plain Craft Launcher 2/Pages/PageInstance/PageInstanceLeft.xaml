@@ -188,22 +188,13 @@
                     </x:Array>
                 </local:MyListItem.Buttons>
             </local:MyListItem>
-            <!-- 分支说明：按键管理，直接读写 options.txt 里的 key_* 绑定。 -->
-            <local:MyListItem x:Name="ItemKeyBind" LogoScale="0.9" IsScaleAnimationEnabled="False" Type="RadioBox"
+            <!-- 分支说明：按键管理，直接读写 options.txt 里的 key_* 绑定。
+                 图标为自定义矢量路径（键盘轮廓 + 按键网格 + 空格键）。 -->
+            <local:MyListItem x:Name="ItemKeyBind" LogoScale="0.86" IsScaleAnimationEnabled="False" Type="RadioBox"
                               Check="PageCheck"
                               MinPaddingRight="35" Height="36" VerticalAlignment="Top"
                               Title="{DynamicResource Instance.Left.KeyBind}" Tag="14"
-                              SvgIcon="lucide/keyboard">
-                <local:MyListItem.Buttons>
-                    <x:Array Type="{x:Type local:MyIconButton}">
-                        <local:MyIconButton Tag="14" ToolTip="{DynamicResource Common.Action.Refresh}"
-                                            ToolTipService.Placement="Right"
-                                            ToolTipService.InitialShowDelay="200" ToolTipService.VerticalOffset="-1"
-                                            Click="RefreshButton_Click" LogoScale="0.85"
-                                            SvgIcon="lucide/refresh-cw" />
-                    </x:Array>
-                </local:MyListItem.Buttons>
-            </local:MyListItem>
+                              Logo="M5,4 L19,4 A2,2 0 0 1 21,6 L21,15 A2,2 0 0 1 19,17 L5,17 A2,2 0 0 1 3,15 L3,6 A2,2 0 0 1 5,4 Z M4.6,9.6 L19.4,9.6 L19.4,11.4 L4.6,11.4 Z M5.6,5.8 L7.2,5.8 L7.2,8.2 L5.6,8.2 Z M8.4,5.8 L10,5.8 L10,8.2 L8.4,8.2 Z M11.2,5.8 L12.8,5.8 L12.8,8.2 L11.2,8.2 Z M14,5.8 L15.6,5.8 L15.6,8.2 L14,8.2 Z M16.8,5.8 L18.4,5.8 L18.4,8.2 L16.8,8.2 Z M5.6,12.6 L7.2,12.6 L7.2,15.2 L5.6,15.2 Z M8.4,12.6 L10,12.6 L10,15.2 L8.4,15.2 Z M11.2,12.6 L12.8,12.6 L12.8,15.2 L11.2,15.2 Z M14,12.6 L15.6,12.6 L15.6,15.2 L14,15.2 Z M16.8,12.6 L18.4,12.6 L18.4,15.2 L16.8,15.2 Z" />
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageLeft>
