@@ -1085,6 +1085,7 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Failed">升級失敗，請檢查任務管理中的詳細錯誤</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">新實例安裝完成，內容已是最新版</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.LoaderSkipped">以下載入器無法自動選版本，將只安裝其餘部分：{0}&#xA;目標版本：{1}&#xA;是否繼續？</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NeedIsolation">該實例未開啟「版本隔離」，mods 與材質包由所有實例共用，升級會同時改動舊實例。請先在實例設定中開啟版本隔離再升級。</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">升級遊戲本體至 {0}</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Task">一鍵更新 Mod 與材質包</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">進階管理</sys:String>

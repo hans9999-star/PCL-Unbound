@@ -596,12 +596,36 @@ internal static class ModBulkUpdate
     }
 
     /// <summary>
+    ///     判断该实例是否开启了版本隔离。<br/>
+    ///     分支说明：PCL 的 <see cref="McInstance.PathIndie" /> 在未隔离时就等于 Minecraft 根目录，
+    ///     此时 mods / resourcepacks 是**所有实例共享**的 —— 升级会改写这些共享文件，
+    ///     旧实例下次启动时内容就变了，所以这种情况下禁止升级。
+    /// </summary>
+    public static bool IsInstanceIsolated(McInstance instance)
+    {
+        try
+        {
+            if (instance is null) return false;
+            return !string.Equals(
+                Path.GetFullPath(instance.PathIndie).TrimEnd('\\'),
+                Path.GetFullPath(ModFolder.mcFolderSelected).TrimEnd('\\'),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     ///     一键升级游戏本体：<br/>
     ///     ① 在最新版本下安装新实例，**并自动带上旧实例所用的加载器**（Compat 版）；
     ///     ② 把旧实例的 mods / 资源包复制到新实例的内容目录；<br/>
     ///     ③ 对新实例执行一键更新，把每个内容升到各自的最新版。<br/>
     ///     分支说明：<br/>
     ///     · Minecraft 没有「原地升级」，PCL 也没有该接口 —— 新建实例是唯一正路。<br/>
+    ///     · **未开启版本隔离时直接拒绝**：此时 mods / resourcepacks 由所有实例共享，
+    ///       升级过程中的「更新到最新版」会改写共享文件，导致旧实例内容也被改掉。<br/>
     ///     · 加载器不照搬旧版本号，而是重新查列表挑**支持目标版本的最新版**（Forge/NeoForge/
     ///       Cleanroom/LiteLoader/Fabric/Legacy Fabric），这样迁移过去的 mod 才能直接用。<br/>
     ///     · LabyMod 需要 channel + commit ref，自动挑选成本高，会明确告知已跳过。<br/>
@@ -613,6 +637,14 @@ internal static class ModBulkUpdate
     {
         try
         {
+            // 前置拦截：未开启版本隔离时禁止升级
+            if (!IsInstanceIsolated(oldInstance))
+            {
+                HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NeedIsolation"), HintType.Error);
+                ModBase.Log("[BulkUpdate] 该实例未开启版本隔离，已拒绝升级", ModBase.LogLevel.Hint);
+                return;
+            }
+
             var targetFolder = $"{ModFolder.mcFolderSelected}versions\\{latestVersion}\\";
             if (Directory.Exists(targetFolder))
             {

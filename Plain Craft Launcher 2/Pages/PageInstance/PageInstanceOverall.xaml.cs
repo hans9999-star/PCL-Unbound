@@ -147,6 +147,13 @@ public partial class PageInstanceOverall
         var instance = PageInstanceLeft.McInstance;
         if (instance is null) return;
 
+        // 未开启版本隔离时禁止升级：mods/资源包是共享的，升级会连带改动旧实例
+        if (!ModBulkUpdate.IsInstanceIsolated(instance))
+        {
+            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NeedIsolation"), HintType.Error);
+            return;
+        }
+
         var latest = ModBulkUpdate.GetLatestReleaseVersion();
         if (string.IsNullOrEmpty(latest))
         {
@@ -208,6 +215,13 @@ public partial class PageInstanceOverall
         ModMain.frmMain.PageNameRefresh();
         // 刷新实例信息
         GetInstanceInfo();
+        // 刷新一键更新区的可用性：未开启版本隔离时禁止升级游戏本体
+        // （此时 mods / resourcepacks 由所有实例共享，升级会连带改动旧实例）
+        var isolated = ModBulkUpdate.IsInstanceIsolated(instance);
+        BtnGameUpdate.IsEnabled = isolated;
+        BtnGameUpdate.ToolTip = isolated
+            ? Lang.Text("Instance.Overall.BulkUpdate.Game")
+            : Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NeedIsolation");
         // 刷新实例图标
         ComboDisplayLogo.SelectedIndex = 0;
         var logo = States.Instance.LogoPath[instance.PathInstance];
