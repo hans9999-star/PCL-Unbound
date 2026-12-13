@@ -1166,6 +1166,7 @@
     <sys:String x:Key="Instance.Overall.Clone.Task">複製實例 {0}</sys:String>
     <sys:String x:Key="Instance.Overall.Clone.Ok">已複製為「{0}」</sys:String>
     <sys:String x:Key="Instance.Overall.Clone.Failed">複製失敗：{0}</sys:String>
+    <sys:String x:Key="Instance.Overall.Clone.Skipped">已略過 {0} 個被占用的日誌/鎖定檔（不影響使用）</sys:String>
     <sys:String x:Key="Setup.Misc.SettingsSync.Title">同步遊戲內設定</sys:String>
     <sys:String x:Key="Setup.Misc.SettingsSync.Description">把一個實例的 options.txt（畫面、聲音、按鍵等全部遊戲內設定）覆蓋到其它所有實例。每個被覆蓋的實例都會先自動備份。</sys:String>
     <sys:String x:Key="Setup.Misc.SettingsSync.Source">來源實例</sys:String>

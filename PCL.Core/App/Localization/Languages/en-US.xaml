@@ -1175,6 +1175,7 @@
     <sys:String x:Key="Instance.Overall.Clone.Task">Clone instance {0}</sys:String>
     <sys:String x:Key="Instance.Overall.Clone.Ok">Cloned as "{0}"</sys:String>
     <sys:String x:Key="Instance.Overall.Clone.Failed">Clone failed: {0}</sys:String>
+    <sys:String x:Key="Instance.Overall.Clone.Skipped">Skipped {0} locked log/lock file(s) (harmless)</sys:String>
     <sys:String x:Key="Setup.Misc.SettingsSync.Title">Sync In-Game Settings</sys:String>
     <sys:String x:Key="Setup.Misc.SettingsSync.Description">Overwrite every other instance with one instance's options.txt (graphics, sound, key bindings and all other in-game settings). Each overwritten instance is backed up first.</sys:String>
     <sys:String x:Key="Setup.Misc.SettingsSync.Source">Source</sys:String>

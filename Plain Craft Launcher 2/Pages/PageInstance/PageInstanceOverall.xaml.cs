@@ -176,7 +176,16 @@ public partial class PageInstanceOverall
             [
                 new ModLoader.LoaderTask<int, string>(
                     Lang.Text("Instance.Overall.Clone.Task", newName),
-                    task => task.output = ModInstanceClone.Clone(instance, newName))
+                    task =>
+                    {
+                        var result = ModInstanceClone.Clone(instance, newName);
+                        // 失败时抛异常，让加载器进入 Failed 状态，避免「失败了却提示成功」
+                        if (!result.Success)
+                            throw new Exception(result.Error ?? Lang.Text("Instance.Overall.Clone.Failed", ""));
+                        task.output = result.NewDir;
+                        if (result.SkippedCount > 0)
+                            ModBase.Log(Lang.Text("Instance.Overall.Clone.Skipped", result.SkippedCount));
+                    })
             ]);
         cloneLoader.OnStateChanged = obj =>
         {
