@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
 using Microsoft.VisualBasic.FileIO;
+using PCL.Core.App;
 using PCL.Core.App.Localization;
 using PCL.Network.Loaders;
 using FileSystem = Microsoft.VisualBasic.FileIO.FileSystem;
@@ -355,42 +356,34 @@ internal static class ModBulkUpdate
         }
     }
 
-    /// <summary>从 Fabric 列表取支持指定 MC 版本的最新稳定 loader 版本号。</summary>
+    /// <summary>
+    ///     从 Fabric 取支持指定 MC 版本的最新稳定 loader 版本号。<br/>
+    ///     分支说明：<c>/v2/versions</c> 返回的 <c>loader</c> 项**不含 game 字段**，
+    ///     无法判断它支持哪个 MC 版本（旧实现因此永远选不出版本，导致 Fabric 被跳过）。<br/>
+    ///     必须改用按版本接口 <c>/v2/versions/loader/{mcVersion}</c>：它返回裸数组，
+    ///     每项的 <c>loader.version</c> / <c>loader.stable</c> 即对应该 MC 版本的 loader。
+    /// </summary>
     private static string? PickFabricVersion(string mcVersion)
     {
         try
         {
-            if (ModDownload.dlFabricListLoader.State != ModBase.LoadState.Finished)
-                ModDownload.dlFabricListLoader.WaitForExit(null, isForceRestart: true);
+            var json = FetchFabricLoaderVersions(mcVersion);
+            if (json is not JsonArray loaders || loaders.Count == 0) return null;
 
-            var json = ModDownload.dlFabricListLoader.output.Value;
-            if (json?["loader"] is not JsonArray loaders) return null;
-
-            string? best = null;
-            var bestVersion = new System.Version(0, 0);
+            // 数组按新版本在前排序，取第一个稳定 loader
             foreach (var node in loaders)
             {
                 if (node is not JsonObject item) continue;
-                // 只取稳定版；字段缺失按非稳定处理
-                var isStable = item["stable"] is JsonValue sv && sv.TryGetValue<bool>(out var b) && b;
-                if (!isStable) continue;
+                if (item["loader"] is not JsonObject loaderObj) continue;
+                if (loaderObj["stable"] is not JsonValue sv || !sv.TryGetValue<bool>(out var isStable) || !isStable)
+                    continue;
 
-                var ver = item["version"]?.ToString() ?? "";
-                if (!System.Version.TryParse(ver, out var v)) continue;
-
-                // 该项的 game 数组必须包含目标 MC 版本
-                if (item["game"] is not JsonArray games) continue;
-                var supports = games.Any(g => g is JsonObject gv &&
-                    string.Equals(gv["version"]?.ToString(), mcVersion, StringComparison.OrdinalIgnoreCase));
-                if (!supports) continue;
-
-                if (v > bestVersion)
-                {
-                    bestVersion = v;
-                    best = ver;
-                }
+                var ver = loaderObj["version"]?.ToString();
+                if (!string.IsNullOrEmpty(ver)) return ver;
             }
-            return best;
+
+            // 没有稳定版时退回第一项
+            return loaders[0]?["loader"]?["version"]?.ToString();
         }
         catch (Exception ex)
         {
@@ -399,7 +392,44 @@ internal static class ModBulkUpdate
         }
     }
 
-    /// <summary>从 Legacy Fabric 列表取支持指定 MC 版本的最新 loader 版本号。</summary>
+    /// <summary>
+    ///     取指定 MC 版本的 Fabric loader 列表（裸数组）。<br/>
+    ///     按「版本列表源」优先尝试官方或 BMCLAPI 镜像，失败则回退另一个。
+    /// </summary>
+    private static JsonNode? FetchFabricLoaderVersions(string mcVersion)
+    {
+        var official = $"https://meta.fabricmc.net/v2/versions/loader/{mcVersion}";
+        var mirror = $"https://bmclapi2.bangbang93.com/fabric-meta/v2/versions/loader/{mcVersion}";
+        var primary = Config.Download.VersionListSource == 1 ? mirror : official;
+        var secondary = primary == official ? mirror : official;
+
+        try
+        {
+            return PCL.Network.Requester.FetchJson(primary);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[BulkUpdate] Fabric 首选源获取失败，尝试另一源", ModBase.LogLevel.Debug);
+        }
+
+        try
+        {
+            return PCL.Network.Requester.FetchJson(secondary);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[BulkUpdate] Fabric 备用源获取失败", ModBase.LogLevel.Debug);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    ///     从 Legacy Fabric 列表取支持指定 MC 版本的最新稳定 loader 版本号。<br/>
+    ///     分支说明：Legacy Fabric 的 <c>loader</c> 项同样**不含 game 字段**，
+    ///     且没有按版本接口，因此改用顶层 <c>game</c> 数组判断该 MC 版本是否被支持，
+    ///     支持则取最新稳定 loader（数组按新版本在前排序）。
+    /// </summary>
     private static string? PickLegacyFabricVersion(string mcVersion)
     {
         try
@@ -410,26 +440,23 @@ internal static class ModBulkUpdate
             var json = ModDownload.dlLegacyFabricListLoader.output.Value;
             if (json?["loader"] is not JsonArray loaders) return null;
 
-            string? best = null;
-            var bestVersion = new System.Version(0, 0);
+            // 先确认该 MC 版本被 Legacy Fabric 支持
+            if (json?["game"] is not JsonArray games) return null;
+            var supported = games.Any(g => g is JsonObject gv &&
+                string.Equals(gv["version"]?.ToString(), mcVersion, StringComparison.OrdinalIgnoreCase));
+            if (!supported) return null;
+
             foreach (var node in loaders)
             {
                 if (node is not JsonObject item) continue;
-                var ver = item["version"]?.ToString() ?? "";
-                if (!System.Version.TryParse(ver, out var v)) continue;
+                if (item["stable"] is not JsonValue sv || !sv.TryGetValue<bool>(out var isStable) || !isStable)
+                    continue;
 
-                if (item["game"] is not JsonArray games) continue;
-                var supports = games.Any(g => g is JsonObject gv &&
-                    string.Equals(gv["version"]?.ToString(), mcVersion, StringComparison.OrdinalIgnoreCase));
-                if (!supports) continue;
-
-                if (v > bestVersion)
-                {
-                    bestVersion = v;
-                    best = ver;
-                }
+                var ver = item["version"]?.ToString();
+                if (!string.IsNullOrEmpty(ver)) return ver;
             }
-            return best;
+
+            return loaders[0]?["version"]?.ToString();
         }
         catch (Exception ex)
         {
