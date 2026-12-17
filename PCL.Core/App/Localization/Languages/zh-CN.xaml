@@ -1210,6 +1210,8 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">新实例安装完成，内容已是最新版</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.LoaderSkipped">以下加载器无法自动选版本，将只安装其余部分：{0}&#xA;目标版本：{1}&#xA;是否继续？</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NeedIsolation">该实例未开启「版本隔离」，mods 与材质包由所有实例共享，升级会同时改动旧实例。请先在实例设置中开启版本隔离再升级。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatInfo">{0}（要求 {1}）</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatTitle">以下 {0} 个 Mod 声明的版本范围不包含目标版本 {1}，可勾选要禁用的：</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">升级游戏本体至 {0}</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Task">一键更新 Mod 与材质包</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">高级管理</sys:String>

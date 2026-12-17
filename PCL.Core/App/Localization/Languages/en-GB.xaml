@@ -1201,6 +1201,8 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">New instance installed; content is already up to date</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.LoaderSkipped">These loaders could not be resolved automatically and will be skipped: {0}&#xA;Target version: {1}&#xA;Continue?</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NeedIsolation">This instance does not have instance isolation enabled, so mods and resource packs are shared across all instances and upgrading would also modify the old instance. Enable instance isolation in the instance settings first.</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatInfo">{0} (requires {1})</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatTitle">The following {0} mod(s) declare a version range that does not include target version {1}. Select which to disable:</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">Upgrade base game to {0}</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Task">Bulk update mods and resource packs</sys:String>
     <sys:String x:Key="Instance.Overall.Manage.Title">Advanced options</sys:String>

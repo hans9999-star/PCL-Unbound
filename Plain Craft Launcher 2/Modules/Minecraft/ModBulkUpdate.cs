@@ -1,5 +1,8 @@
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 using System.Text.Json.Nodes;
+using System.Threading.Tasks;
 using Microsoft.VisualBasic.FileIO;
 using PCL.Core.App;
 using PCL.Core.App.Localization;
@@ -176,6 +179,205 @@ internal static class ModBulkUpdate
         !name.Contains("pre", StringComparison.OrdinalIgnoreCase) &&
         !name.Contains("rc", StringComparison.OrdinalIgnoreCase) &&
         !name.Contains('w');
+
+    /// <summary>
+    ///     一个在目标游戏版本下不兼容的 Mod。<br/>
+    ///     分支说明：兼容判断只看 Mod 元数据里**明确声明的 MC 版本约束**；
+    ///     没有约束或约束无法解析的一律不算不兼容，避免误报。
+    /// </summary>
+    internal sealed class IncompatMod
+    {
+        /// <summary>Mod 的显示名（优先取元数据名，退回文件名）。</summary>
+        public required string DisplayName { get; init; }
+
+        /// <summary>Mod 的文件名（含扩展名，不含 .disabled / .old）。</summary>
+        public required string FileName { get; init; }
+
+        /// <summary>相对 mods 目录的路径，用于在新实例中定位同名文件。</summary>
+        public required string RelativePath { get; init; }
+
+        /// <summary>声明的 MC 版本约束（原始文本），可能为空。</summary>
+        public string? Constraint { get; init; }
+    }
+
+    /// <summary>
+    ///     扫描实例 mods 目录，找出**元数据声明了 MC 版本约束、但该约束不覆盖目标版本**的 Mod。<br/>
+    ///     分支说明：<br/>
+    ///     · 只检查当前启用（非 <c>.disabled</c> / <c>.old</c>）的 <c>.jar</c>。<br/>
+    ///     · 约束来源复用 <see cref="ModLocalComp.LocalCompFile" /> 的解析结果（fabric.mod.json /
+    ///       mods.toml / quilt.mod.json 等），再对 mcmod.info 的 <c>mcversion</c> 做兜底。<br/>
+    ///     · 约束为「裸版本」时按精确版本处理（避免把裸版本误当作下限而漏判/误判）。<br/>
+    ///     · 全程本地解析，不联网、不触发 Jar-in-Jar 联网加载。
+    /// </summary>
+    /// <param name="instance">要检查的实例。</param>
+    /// <param name="targetMcVersion">目标（新）游戏版本号。</param>
+    public static List<IncompatMod> FindIncompatMods(McInstance instance, string targetMcVersion)
+    {
+        var result = new List<IncompatMod>();
+        if (instance is null || string.IsNullOrWhiteSpace(targetMcVersion)) return result;
+
+        try
+        {
+            var modsDir = Path.Combine(instance.PathIndie, "mods");
+            if (!Directory.Exists(modsDir)) return result;
+
+            var loaderType = ModLocalComp.GetPreferredLoader(instance);
+
+            var files = Directory.EnumerateFiles(modsDir, "*.jar", System.IO.SearchOption.AllDirectories)
+                .Where(f => !f.EndsWithF(".disabled", true) && !f.EndsWithF(".old", true))
+                .ToList();
+
+            foreach (var file in files)
+            {
+                try
+                {
+                    var constraint = ReadMinecraftConstraint(file);
+                    if (string.IsNullOrWhiteSpace(constraint)) continue;
+                    if (!McConstraintMatcher.HasComparableBound(constraint)) continue;
+
+                    bool compatible;
+                    if (IsBareVersion(constraint))
+                    {
+                        // 裸版本按精确匹配处理
+                        compatible = string.Equals(McConstraintMatcher.StripV(constraint),
+                            McConstraintMatcher.StripV(targetMcVersion), StringComparison.OrdinalIgnoreCase);
+                    }
+                    else
+                    {
+                        compatible = McConstraintMatcher.Satisfies(constraint, loaderType, targetMcVersion);
+                    }
+
+                    if (compatible) continue;
+
+                    result.Add(new IncompatMod
+                    {
+                        DisplayName = ModBase.GetFileNameWithoutExtentionFromPath(file),
+                        FileName = ModBase.GetFileNameFromPath(file),
+                        RelativePath = Path.GetRelativePath(modsDir, file),
+                        Constraint = constraint
+                    });
+                }
+                catch (Exception ex)
+                {
+                    ModBase.Log(ex, $"[BulkUpdate] 检查 Mod 兼容性失败：{file}", ModBase.LogLevel.Debug);
+                }
+            }
+
+            ModBase.Log($"[BulkUpdate] 兼容性检查：共 {files.Count} 个启用 Mod，{result.Count} 个不兼容目标版本 {targetMcVersion}");
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[BulkUpdate] 扫描不兼容 Mod 失败", ModBase.LogLevel.Hint);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    ///     读取一个 Mod jar 声明的 MC 版本约束。<br/>
+    ///     优先取 <see cref="ModLocalComp.LocalCompFile" /> 解析出的 <c>minecraft</c> 依赖；
+    ///     没有时回退直接读 <c>mcmod.info</c> 的 <c>mcversion</c>。
+    /// </summary>
+    private static string? ReadMinecraftConstraint(string jarPath)
+    {
+        try
+        {
+            var compFile = new ModLocalComp.LocalCompFile(jarPath);
+            // DependencyRaw / Name 的 getter 会触发本地解析（不联网）
+            if (compFile.DependencyRaw.TryGetValue("minecraft", out var constraint) &&
+                !string.IsNullOrWhiteSpace(constraint))
+                return constraint;
+
+            return ReadMcmodInfoMcVersion(jarPath);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, $"[BulkUpdate] 读取 Mod 元数据失败：{jarPath}", ModBase.LogLevel.Debug);
+            return null;
+        }
+    }
+
+    /// <summary>直接从 mcmod.info 读取 <c>mcversion</c> 字段（兼容数组/modList 两种写法）。</summary>
+    private static string? ReadMcmodInfoMcVersion(string jarPath)
+    {
+        try
+        {
+            using var zip = new ZipArchive(
+                new FileStream(jarPath, FileMode.Open, FileAccess.Read,
+                    FileShare.Read | FileShare.Write | FileShare.Delete));
+            var entry = zip.GetEntry("mcmod.info");
+            if (entry is null) return null;
+
+            string text;
+            using (var reader = new StreamReader(entry.Open(), Encoding.UTF8, true))
+                text = reader.ReadToEnd();
+
+            var node = ModBase.GetJson(text) as JsonNode;
+            JsonObject modObject = null;
+            if (node is JsonArray arr && arr.Count > 0 && arr[0] is JsonObject o)
+                modObject = o;
+            else if (node is JsonObject root && root["modList"] is JsonArray list && list.Count > 0 &&
+                     list[0] is JsonObject o2)
+                modObject = o2;
+
+            return modObject?["mcversion"]?.ToString();
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, $"[BulkUpdate] 读取 mcmod.info 失败：{jarPath}", ModBase.LogLevel.Debug);
+            return null;
+        }
+    }
+
+    /// <summary>约束是否是一个裸版本（无运算符、无区间括号、无通配），需按精确版本判断。</summary>
+    private static bool IsBareVersion(string constraint)
+    {
+        var t = constraint.Trim();
+        if (t.Length == 0) return false;
+        if (t.Contains("||")) return false;
+        if (t.StartsWith("[") || t.StartsWith("(")) return false;
+        if (t.IndexOfAny(new[] { '>', '<', '~', '^', '*' }) >= 0) return false;
+        return McConstraintMatcher.HasComparableBound(t);
+    }
+
+    /// <summary>
+    ///     在实例的 mods 目录里，把指定 Mod 的文件改名为 <c>.disabled</c>（仅改新实例，不动源实例）。
+    /// </summary>
+    private static int DisableModsInInstance(McInstance instance, List<IncompatMod> mods)
+    {
+        var modsDir = Path.Combine(instance.PathIndie, "mods");
+        if (!Directory.Exists(modsDir)) return 0;
+
+        var disabled = 0;
+        foreach (var mod in mods)
+        {
+            try
+            {
+                var target = Path.Combine(modsDir, mod.RelativePath);
+                if (!File.Exists(target)) continue;
+                if (target.EndsWithF(".disabled", true) || target.EndsWithF(".old", true)) continue;
+
+                var candDisabled = target + ".disabled";
+                var candOld = target + ".old";
+                var dest = File.Exists(candOld) ? candOld : candDisabled;
+                if (File.Exists(dest))
+                    dest = File.Exists(candDisabled) ? candOld : candDisabled;
+                if (File.Exists(dest)) continue;
+
+                File.Move(target, dest);
+                disabled++;
+                ModBase.Log($"[BulkUpdate] 已在新实例禁用不兼容 Mod：{mod.DisplayName}");
+            }
+            catch (Exception ex)
+            {
+                ModBase.Log(ex, $"[BulkUpdate] 禁用 Mod 失败：{mod.DisplayName}", ModBase.LogLevel.Debug);
+            }
+        }
+
+        if (disabled > 0)
+            ModBase.Log($"[BulkUpdate] 已在新实例共禁用 {disabled} 个不兼容 Mod");
+        return disabled;
+    }
 
     /// <summary>
     ///     为升级构造安装请求，并自动为旧实例的每个加载器挑选**支持目标 MC 版本的最新版本**。<br/>
@@ -697,6 +899,48 @@ internal static class ModBulkUpdate
                     return;
             }
 
+            // 分支说明：升级前检查旧实例的 Mod 是否兼容目标版本，把不兼容的列出，
+            // 让用户在对话框里勾选要禁用的（默认全选）。只改新实例，旧实例保持原样。
+            List<IncompatMod>? toDisable = null;
+            try
+            {
+                // 本地解析 jar 元数据，放后台线程避免卡界面
+                var incompat = Task.Run(() => FindIncompatMods(oldInstance, latestVersion))
+                    .GetAwaiter().GetResult();
+
+                if (incompat.Count > 0)
+                {
+                    var options = incompat
+                        .Select(m => new MyListItem
+                        {
+                            Title = m.DisplayName,
+                            Info = string.IsNullOrEmpty(m.Constraint)
+                                ? m.FileName
+                                : Lang.Text("Instance.Overall.BulkUpdate.Upgrade.IncompatInfo",
+                                    m.FileName, m.Constraint)
+                        })
+                        .ToList();
+
+                    // 默认全部勾选（勾选 = 要禁用）
+                    foreach (var option in options) option.Checked = true;
+
+                    var selected = ModMain.MyMsgBoxMultiSelect(
+                        options,
+                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.IncompatTitle", incompat.Count, latestVersion),
+                        button1: Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Continue"),
+                        button2: Lang.Text("Common.Action.Cancel"),
+                        isWarn: true);
+
+                    if (selected is null) return;
+
+                    toDisable = selected.Select(i => incompat[i]).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                ModBase.Log(ex, "[BulkUpdate] 兼容性检查失败，跳过该步骤继续升级", ModBase.LogLevel.Hint);
+            }
+
             var subLoaders = ModDownloadLib.McInstallLoader(request, ignoreDump: true);
             if (subLoaders is null) return;
 
@@ -713,7 +957,7 @@ internal static class ModBulkUpdate
                 {
                     try
                     {
-                        MigrateAndUpdate(oldInstance, latestVersion);
+                        MigrateAndUpdate(oldInstance, latestVersion, toDisable);
                     }
                     catch (Exception ex)
                     {
@@ -737,7 +981,11 @@ internal static class ModBulkUpdate
     }
 
     /// <summary>把旧实例的内容迁移到新实例，然后对新实例执行一键更新。</summary>
-    private static void MigrateAndUpdate(McInstance oldInstance, string latestVersion)
+    /// <param name="oldInstance">旧实例（内容来源）。</param>
+    /// <param name="latestVersion">新实例版本号。</param>
+    /// <param name="toDisable">要在新实例中禁用的不兼容 Mod（仅改新实例，旧实例保持原样）。</param>
+    private static void MigrateAndUpdate(McInstance oldInstance, string latestVersion,
+        List<IncompatMod>? toDisable = null)
     {
         var newInstance = new McInstance(latestVersion);
         var oldRoot = oldInstance.PathIndie;
@@ -779,6 +1027,10 @@ internal static class ModBulkUpdate
         }
 
         ModBase.Log($"[BulkUpdate] 内容迁移完成，共复制 {copied} 项");
+
+        // 分支说明：在加载新实例前禁用用户勾选的不兼容 Mod（仅改新实例，旧实例不动）。
+        if (toDisable is { Count: > 0 })
+            DisableModsInInstance(newInstance, toDisable);
 
         newInstance.Load();
         var result = Scan(newInstance);
