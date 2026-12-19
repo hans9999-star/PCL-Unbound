@@ -1194,13 +1194,12 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm">升級</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Continue">繼續</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.AlreadyExists">偵測到已存在該版本實例。升級將改為遷移現有內容並繼續更新，是否繼續？</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoLatest">暫時無法取得最新正式版，請檢查網路後重試</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NotOutdated">目前實例的原版版本已是最新，無需升級</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">將新建並安裝最新正式版 {1}（目前為 {0}），並自動為新實例安裝對應載入器（取支援該版本的最新版），隨後把舊實例的 Mod 與材質包遷移過去並統一更新到各自最新版。&#xA;注意：存檔不會自動遷移（跨版本不相容）；LabyMod 需手動選擇版本。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">將新建並安裝所選版本 {1} 的原版（目前為 {0}），隨後把舊實例的 Mod 與材質包遷移過去並統一更新到各自最新版。&#xA;注意：不會更換載入器；存檔不會自動遷移（跨版本不相容）。</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Failed">升級失敗，請檢查任務管理中的詳細錯誤</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">新實例安裝完成，內容已是最新版</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.LoaderSkipped">以下載入器無法自動選版本，將只安裝其餘部分：{0}&#xA;目標版本：{1}&#xA;是否繼續？</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NeedIsolation">該實例未開啟「版本隔離」，mods 與材質包由所有實例共用，升級會同時改動舊實例。請先在實例設定中開啟版本隔離再升級。</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.SelectVersionTitle">選擇要升級到的目標版本</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoVersionList">暫時無法獲取版本清單，請檢查網路後重試</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatInfo">{0}（要求 {1}）</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatTitle">以下 {0} 個 Mod 宣告的版本範圍不包含目標版本 {1}，可勾選要停用的：</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">升級遊戲本體至 {0}</sys:String>

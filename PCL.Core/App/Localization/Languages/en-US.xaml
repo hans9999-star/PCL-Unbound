@@ -1203,13 +1203,12 @@
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm">Upgrade</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Continue">Continue</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.AlreadyExists">An instance of this version already exists. Upgrading will migrate the existing content and keep updating. Continue?</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoLatest">Could not fetch the latest release version, please check your network and retry</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NotOutdated">The base game of this instance is already the latest, no upgrade needed</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">A new instance of the latest release {1} (currently {0}) will be installed with the matching loader for your current instance (newest loader supporting that version), then your mods and resource packs will be migrated into it and updated to their latest versions.&#xA;Note: saves are not migrated (incompatible across versions); LabyMod requires manual version selection.</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Confirm.Message">A new vanilla instance of the selected version {1} (currently {0}) will be created, then the old instance's mods and resource packs will be migrated and updated to their latest versions.&#xA;Note: no loader is switched; saves are not migrated (incompatible across versions).</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.Failed">Upgrade failed, check the task manager for details</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.UpToDate">New instance installed; content is already up to date</sys:String>
-    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.LoaderSkipped">These loaders could not be resolved automatically and will be skipped: {0}&#xA;Target version: {1}&#xA;Continue?</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NeedIsolation">This instance does not have instance isolation enabled, so mods and resource packs are shared across all instances and upgrading would also modify the old instance. Enable instance isolation in the instance settings first.</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.SelectVersionTitle">Select target version to upgrade to</sys:String>
+    <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.NoVersionList">Could not load the version list, please check your network and try again</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatInfo">{0} (requires {1})</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.Upgrade.IncompatTitle">The following {0} mod(s) declare a version range that does not include target version {1}. Select which to disable:</sys:String>
     <sys:String x:Key="Instance.Overall.BulkUpdate.UpgradeTask">Upgrade base game to {0}</sys:String>

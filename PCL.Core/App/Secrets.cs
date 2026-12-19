@@ -9,7 +9,14 @@ public static class Secrets
     /// <summary>
     /// 微软 OAuth 的 Client ID
     /// </summary>
-    public static string MSOAuthClientId { get; } = EnvironmentInterop.GetSecret("MS_CLIENT_ID", readEnvDebugOnly: true).ReplaceNullOrEmpty();
+    /// <para>分支说明：官方构建通过 <c>PCL_WRITE_SECRET</c> 注入 <c>MS_CLIENT_ID</c>；
+    /// 第三方构建拿不到该密钥会导致正版登录直接失败（<c>Microsoft OAuth client id is not configured</c>）。
+    /// 这里回退到上游 PCL CE 官方发布物中实测有效的 client id
+    /// <c>c14b0370-8d75-42f8-b329-5b60d39e319f</c>（从 v2.15.1 发行版二进制提取，
+    /// 已实测可成功获取设备码），保证未注入密钥时正版登录仍可用。</para>
+    public static string MSOAuthClientId { get; } =
+        EnvironmentInterop.GetSecret("MS_CLIENT_ID", readEnvDebugOnly: true)
+            .ReplaceNullOrEmpty("c14b0370-8d75-42f8-b329-5b60d39e319f");
 
     /// <summary>
     /// CurseForge API 的 Client ID
