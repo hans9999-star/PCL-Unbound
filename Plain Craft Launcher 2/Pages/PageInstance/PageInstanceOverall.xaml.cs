@@ -294,9 +294,10 @@ public partial class PageInstanceOverall
     }
 
     /// <summary>
-    ///     游戏本体落后 → 一键升级：重装最新原版实例 + 迁移旧实例内容 + 更新到最新版。<br/>
+    ///     游戏本体升级：让用户从版本清单中**任选一个目标版本**，重装该版本的原版新实例
+    ///     并迁移旧实例内容、更新到最新版。<br/>
     ///     分支说明：Minecraft 没有「原地升级」，所以这里是「重装 + 迁移 + 一键更新」三合一。
-    ///     加载器不自动迁移（与游戏版本强绑定），会明确告知用户。
+    ///     不更换加载器 —— 新实例只安装所选目标版本的原版。
     /// </summary>
     private void BtnGameUpdate_Click(object sender, MouseButtonEventArgs e)
     {
@@ -310,27 +311,20 @@ public partial class PageInstanceOverall
             return;
         }
 
-        var latest = ModBulkUpdate.GetLatestReleaseVersion();
-        if (string.IsNullOrEmpty(latest))
-        {
-            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NoLatest"));
-            return;
-        }
+        var currentVanilla = instance.Info.VanillaName ?? "";
 
-        if (!ModBulkUpdate.IsGameOutdated(instance, latest, out var currentVanilla))
-        {
-            HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NotOutdated"));
-            return;
-        }
+        // 从版本清单中任选一个目标版本（支持任意版本，不更换加载器）
+        var targetVersion = ModBulkUpdate.SelectUpgradeVersion(currentVanilla);
+        if (string.IsNullOrEmpty(targetVersion)) return;
 
         if (ModMain.MyMsgBox(
-                Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Confirm", currentVanilla, latest),
+                Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Confirm.Message", currentVanilla, targetVersion),
                 Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Title"),
                 Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Confirm"),
                 Lang.Text("Common.Action.Cancel"), isWarn: true) != 1)
             return;
 
-        ModBulkUpdate.UpgradeGame(instance, latest);
+        ModBulkUpdate.UpgradeGame(instance, targetVersion);
     }
 
     #endregion

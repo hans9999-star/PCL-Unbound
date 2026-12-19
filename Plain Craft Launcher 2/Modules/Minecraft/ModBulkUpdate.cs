@@ -127,58 +127,6 @@ internal static class ModBulkUpdate
         }
     }
 
-    /// <summary>
-    ///     查询当前实例的原版版本是否是「最新正式版」，返回最新正式版号（查询失败返回 null）。<br/>
-    ///     分支说明：走 PCL 已有的版本清单加载器，失败不抛异常，只是不提示游戏本体更新。
-    /// </summary>
-    public static string? GetLatestReleaseVersion()
-    {
-        try
-        {
-            if (ModDownload.dlClientListLoader.State != ModBase.LoadState.Finished)
-                ModDownload.dlClientListLoader.WaitForExit(null, isForceRestart: true);
-
-            var json = ModDownload.dlClientListLoader.output.Value;
-            return json?["latest"]?["release"]?.ToString();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取最新正式版失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
-
-    /// <summary>
-    ///     判断实例的原版版本是否落后于最新正式版。<br/>
-    ///     只比较「正式版」序列：快照版（带 -pre / -rc / 周号）不参与，也不提示。
-    /// </summary>
-    public static bool IsGameOutdated(McInstance instance, string? latestRelease, out string currentVanilla)
-    {
-        currentVanilla = instance?.Info?.VanillaName ?? "";
-        if (string.IsNullOrEmpty(currentVanilla) || string.IsNullOrEmpty(latestRelease))
-            return false;
-        if (currentVanilla == latestRelease) return false;
-
-        // 快照版不提示（VanillaName 形如 25w14a / 1.21-pre1）
-        if (!IsReleaseName(currentVanilla) || !IsReleaseName(latestRelease)) return false;
-
-        try
-        {
-            return McInstanceInfo.VersionToDrop(currentVanilla) < McInstanceInfo.VersionToDrop(latestRelease);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    /// <summary>判断一个版本号是否为正式版（而非快照/预发布）。</summary>
-    private static bool IsReleaseName(string name) =>
-        name.Length > 0 &&
-        char.IsDigit(name[0]) &&
-        !name.Contains("pre", StringComparison.OrdinalIgnoreCase) &&
-        !name.Contains("rc", StringComparison.OrdinalIgnoreCase) &&
-        !name.Contains('w');
 
     /// <summary>
     ///     一个在目标游戏版本下不兼容的 Mod。<br/>
@@ -380,292 +328,26 @@ internal static class ModBulkUpdate
     }
 
     /// <summary>
-    ///     为升级构造安装请求，并自动为旧实例的每个加载器挑选**支持目标 MC 版本的最新版本**。<br/>
+    ///     为升级构造**纯原版**安装请求（不更换加载器）。<br/>
     ///     分支说明：<br/>
-    ///     · 这样新实例自带 mod 端（Forge/Fabric/…），迁移过去的 mod 可以直接使用 ——
-    ///       而不是只装原版再搬 mod（那样 mod 根本用不了）。<br/>
-    ///     · 加载器版本与游戏版本强绑定，所以不是照搬旧版本号，而是重新查列表挑最新。<br/>
-    ///     · 任何单个加载器选版本失败都不阻断其它加载器；失败的记入 <paramref name="skipped" />。
+    ///     · 用户要求升级支持任意版本，且不需要支持更换加载器 —— 因此新实例只安装所选目标版本的
+    ///       原版游戏，不再自动为旧实例的加载器（Forge/Fabric/…）挑选适配的加载器版本。<br/>
+    ///     · 迁移过去的 Mod 能否在新实例加载，取决于新实例是否自带相应加载器；本流程不再替用户换加载器。
     /// </summary>
-    private static ModDownloadLib.McInstallRequest BuildUpgradeRequest(McInstance oldInstance, string latestVersion,
-        out List<string> skipped)
+    /// <param name="oldInstance">当前（要升级的）实例，仅用于取目标文件夹位置。</param>
+    /// <param name="targetVersion">要安装的目标版本号。</param>
+    private static ModDownloadLib.McInstallRequest BuildVanillaUpgradeRequest(McInstance oldInstance,
+        string targetVersion)
     {
-        skipped = new List<string>();
-        var info = oldInstance.Info;
-
-        var request = new ModDownloadLib.McInstallRequest
+        return new ModDownloadLib.McInstallRequest
         {
-            targetInstanceName = latestVersion,
-            targetInstanceFolder = $"{ModFolder.mcFolderSelected}versions\\{latestVersion}\\",
-            minecraftName = latestVersion,
-            minecraftJson = GetVersionJsonUrl(latestVersion)
+            targetInstanceName = targetVersion,
+            targetInstanceFolder = $"{ModFolder.mcFolderSelected}versions\\{targetVersion}\\",
+            minecraftName = targetVersion,
+            minecraftJson = GetVersionJsonUrl(targetVersion)
         };
-
-        // ── Forge（含 Cleanroom 走独立入口）──
-        if (info.HasForge)
-        {
-            var v = PickForgeVersion(latestVersion);
-            if (v is not null) request.forgeVersion = v;
-            else skipped.Add("Forge");
-        }
-
-        if (info.HasNeoForge)
-        {
-            var entry = PickNeoForgeVersion(latestVersion);
-            if (entry is not null) request.neoForgeEntry = entry;
-            else skipped.Add("NeoForge");
-        }
-
-        if (info.HasCleanroom)
-        {
-            var entry = PickCleanroomVersion(latestVersion);
-            if (entry is not null) request.cleanroomEntry = entry;
-            else skipped.Add("Cleanroom");
-        }
-
-        if (info.HasLiteLoader)
-        {
-            var entry = PickLiteLoaderVersion(latestVersion);
-            if (entry is not null) request.liteLoaderEntry = entry;
-            else skipped.Add("LiteLoader");
-        }
-
-        if (info.HasFabric)
-        {
-            var v = PickFabricVersion(latestVersion);
-            if (v is not null) request.fabricVersion = v;
-            else skipped.Add("Fabric");
-        }
-
-        if (info.HasLegacyFabric)
-        {
-            var v = PickLegacyFabricVersion(latestVersion);
-            if (v is not null) request.legacyFabricVersion = v;
-            else skipped.Add("Legacy Fabric");
-        }
-
-        // LabyMod 需要 channel + commit ref，自动挑选成本高，这里跳过并明确告知
-        if (info.HasLabyMod)
-            skipped.Add("LabyMod");
-
-        return request;
     }
 
-    /// <summary>从官方 Forge maven 取指定 MC 版本的最新 Forge 版本号。</summary>
-    private static string? PickForgeVersion(string mcVersion)
-    {
-        try
-        {
-            var url = $"https://files.minecraftforge.net/maven/net/minecraftforge/forge/index_{mcVersion}.html";
-            var html = PCL.Network.Requester.FetchString(url, new PCL.Network.RequestParam
-            {
-                UseBrowserUserAgent = true, Encoding = System.Text.Encoding.Default
-            });
-            if (string.IsNullOrEmpty(html)) return null;
-
-            // 文件名形如 forge-1.21.1-52.0.123-1.21.1.jar，取中间的版本段
-            var regex = new System.Text.RegularExpressions.Regex(
-                $@"forge-{System.Text.RegularExpressions.Regex.Escape(mcVersion)}-([0-9][0-9.]*)-{System.Text.RegularExpressions.Regex.Escape(mcVersion)}\.jar",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
-            string? best = null;
-            var bestVersion = new System.Version(0, 0);
-            foreach (System.Text.RegularExpressions.Match m in regex.Matches(html))
-            {
-                if (!System.Version.TryParse(m.Groups[1].Value, out var v)) continue;
-                if (v > bestVersion)
-                {
-                    bestVersion = v;
-                    best = m.Groups[1].Value;
-                }
-            }
-            return best;
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取 Forge 版本失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
-
-    /// <summary>从 NeoForge 列表取支持指定 MC 版本的最新条目。</summary>
-    private static ModDownload.DlNeoForgeListEntry? PickNeoForgeVersion(string mcVersion)
-    {
-        try
-        {
-            if (ModDownload.dlNeoForgeListLoader.State != ModBase.LoadState.Finished)
-                ModDownload.dlNeoForgeListLoader.WaitForExit(null, isForceRestart: true);
-
-            var list = ModDownload.dlNeoForgeListLoader.output.Value;
-            if (list is null) return null;
-
-            var candidates = list.Where(e => string.Equals(e.Inherit, mcVersion, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(e => e.version)
-                .ToList();
-            return candidates.FirstOrDefault();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取 NeoForge 版本失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
-
-    /// <summary>从 Cleanroom 列表取支持指定 MC 版本的最新条目。</summary>
-    private static ModDownload.DlCleanroomListEntry? PickCleanroomVersion(string mcVersion)
-    {
-        try
-        {
-            if (ModDownload.dlCleanroomListLoader.State != ModBase.LoadState.Finished)
-                ModDownload.dlCleanroomListLoader.WaitForExit(null, isForceRestart: true);
-
-            var list = ModDownload.dlCleanroomListLoader.output.Value;
-            if (list is null) return null;
-
-            return list
-                .Where(e => string.Equals(e.Inherit, mcVersion, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(e => e.version)
-                .FirstOrDefault();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取 Cleanroom 版本失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
-
-    /// <summary>从 LiteLoader 列表取支持指定 MC 版本的最新条目。</summary>
-    private static ModDownload.DlLiteLoaderListEntry? PickLiteLoaderVersion(string mcVersion)
-    {
-        try
-        {
-            if (ModDownload.dlLiteLoaderListLoader.State != ModBase.LoadState.Finished)
-                ModDownload.dlLiteLoaderListLoader.WaitForExit(null, isForceRestart: true);
-
-            var list = ModDownload.dlLiteLoaderListLoader.output.Value;
-            if (list is null) return null;
-
-            // 按发布时间倒序，取第一个匹配 MC 版本的
-            return list
-                .Where(e => string.Equals(e.Inherit, mcVersion, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(e => e.ReleaseTime, StringComparer.OrdinalIgnoreCase)
-                .FirstOrDefault();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取 LiteLoader 版本失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
-
-    /// <summary>
-    ///     从 Fabric 取支持指定 MC 版本的最新稳定 loader 版本号。<br/>
-    ///     分支说明：<c>/v2/versions</c> 返回的 <c>loader</c> 项**不含 game 字段**，
-    ///     无法判断它支持哪个 MC 版本（旧实现因此永远选不出版本，导致 Fabric 被跳过）。<br/>
-    ///     必须改用按版本接口 <c>/v2/versions/loader/{mcVersion}</c>：它返回裸数组，
-    ///     每项的 <c>loader.version</c> / <c>loader.stable</c> 即对应该 MC 版本的 loader。
-    /// </summary>
-    private static string? PickFabricVersion(string mcVersion)
-    {
-        try
-        {
-            var json = FetchFabricLoaderVersions(mcVersion);
-            if (json is not JsonArray loaders || loaders.Count == 0) return null;
-
-            // 数组按新版本在前排序，取第一个稳定 loader
-            foreach (var node in loaders)
-            {
-                if (node is not JsonObject item) continue;
-                if (item["loader"] is not JsonObject loaderObj) continue;
-                if (loaderObj["stable"] is not JsonValue sv || !sv.TryGetValue<bool>(out var isStable) || !isStable)
-                    continue;
-
-                var ver = loaderObj["version"]?.ToString();
-                if (!string.IsNullOrEmpty(ver)) return ver;
-            }
-
-            // 没有稳定版时退回第一项
-            return loaders[0]?["loader"]?["version"]?.ToString();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取 Fabric 版本失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
-
-    /// <summary>
-    ///     取指定 MC 版本的 Fabric loader 列表（裸数组）。<br/>
-    ///     按「版本列表源」优先尝试官方或 BMCLAPI 镜像，失败则回退另一个。
-    /// </summary>
-    private static JsonNode? FetchFabricLoaderVersions(string mcVersion)
-    {
-        var official = $"https://meta.fabricmc.net/v2/versions/loader/{mcVersion}";
-        var mirror = $"https://bmclapi2.bangbang93.com/fabric-meta/v2/versions/loader/{mcVersion}";
-        var primary = Config.Download.VersionListSource == 1 ? mirror : official;
-        var secondary = primary == official ? mirror : official;
-
-        try
-        {
-            return PCL.Network.Requester.FetchJson(primary);
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] Fabric 首选源获取失败，尝试另一源", ModBase.LogLevel.Debug);
-        }
-
-        try
-        {
-            return PCL.Network.Requester.FetchJson(secondary);
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] Fabric 备用源获取失败", ModBase.LogLevel.Debug);
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    ///     从 Legacy Fabric 列表取支持指定 MC 版本的最新稳定 loader 版本号。<br/>
-    ///     分支说明：Legacy Fabric 的 <c>loader</c> 项同样**不含 game 字段**，
-    ///     且没有按版本接口，因此改用顶层 <c>game</c> 数组判断该 MC 版本是否被支持，
-    ///     支持则取最新稳定 loader（数组按新版本在前排序）。
-    /// </summary>
-    private static string? PickLegacyFabricVersion(string mcVersion)
-    {
-        try
-        {
-            if (ModDownload.dlLegacyFabricListLoader.State != ModBase.LoadState.Finished)
-                ModDownload.dlLegacyFabricListLoader.WaitForExit(null, isForceRestart: true);
-
-            var json = ModDownload.dlLegacyFabricListLoader.output.Value;
-            if (json?["loader"] is not JsonArray loaders) return null;
-
-            // 先确认该 MC 版本被 Legacy Fabric 支持
-            if (json?["game"] is not JsonArray games) return null;
-            var supported = games.Any(g => g is JsonObject gv &&
-                string.Equals(gv["version"]?.ToString(), mcVersion, StringComparison.OrdinalIgnoreCase));
-            if (!supported) return null;
-
-            foreach (var node in loaders)
-            {
-                if (node is not JsonObject item) continue;
-                if (item["stable"] is not JsonValue sv || !sv.TryGetValue<bool>(out var isStable) || !isStable)
-                    continue;
-
-                var ver = item["version"]?.ToString();
-                if (!string.IsNullOrEmpty(ver)) return ver;
-            }
-
-            return loaders[0]?["version"]?.ToString();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[BulkUpdate] 获取 Legacy Fabric 版本失败", ModBase.LogLevel.Debug);
-            return null;
-        }
-    }
 
     /// <summary>
     ///     执行批量更新：下载所有可更新文件，然后替换旧文件（旧文件进回收站）。<br/>
@@ -847,17 +529,66 @@ internal static class ModBulkUpdate
     }
 
     /// <summary>
+    ///     让用户从版本清单中**任选一个目标版本**，返回所选版本号；取消或清单不可用时返回 null。<br/>
+    ///     分支说明：<br/>
+    ///     · 支持任意版本更新：不止「最新正式版」，版本清单里的正式版/快照等都能选。<br/>
+    ///     · 不更换加载器 —— 目标版本由用户直接选定，流程不再自动挑选适配的加载器版本。
+    /// </summary>
+    /// <param name="currentVanilla">当前实例的原版版本号（仅用于提示，不参与过滤）。</param>
+    public static string? SelectUpgradeVersion(string currentVanilla)
+    {
+        try
+        {
+            if (ModDownload.dlClientListLoader.State != ModBase.LoadState.Finished)
+                ModDownload.dlClientListLoader.WaitForExit(null, isForceRestart: true);
+
+            var json = ModDownload.dlClientListLoader.output.Value;
+            if (json?["versions"] is not JsonArray versions || versions.Count == 0)
+            {
+                HintService.Hint(Lang.Text("Instance.Overall.BulkUpdate.Upgrade.NoVersionList"), HintType.Error);
+                return null;
+            }
+
+            var options = versions
+                .Select(v => (JsonObject)v)
+                .OrderByDescending(McVersionClassifier.GetReleaseTime)
+                .Select(v =>
+                {
+                    var id = v["id"]?.ToString() ?? "";
+                    var category = McVersionClassifier.ClassifyVersion(v);
+                    return (IMyRadio)new MyListItem
+                    {
+                        Title = id,
+                        Info = McVersionClassifier.GetCategoryDisplayName(category)
+                    };
+                })
+                .ToList();
+
+            var index = ModMain.MyMsgBoxSelect(
+                options,
+                Lang.Text("Instance.Overall.BulkUpdate.Upgrade.SelectVersionTitle"),
+                button1: Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Confirm"),
+                button2: Lang.Text("Common.Action.Cancel"));
+
+            return index is null ? null : ((MyListItem)options[index.Value]).Title;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[BulkUpdate] 选择升级版本失败", ModBase.LogLevel.Hint);
+            return null;
+        }
+    }
+
+    /// <summary>
     ///     一键升级游戏本体：<br/>
-    ///     ① 在最新版本下安装新实例，**并自动带上旧实例所用的加载器**（Compat 版）；
+    ///     ① 在用户选定的**任意目标版本**下安装新实例（纯原版，不更换加载器）；<br/>
     ///     ② 把旧实例的 mods / 资源包复制到新实例的内容目录；<br/>
     ///     ③ 对新实例执行一键更新，把每个内容升到各自的最新版。<br/>
     ///     分支说明：<br/>
     ///     · Minecraft 没有「原地升级」，PCL 也没有该接口 —— 新建实例是唯一正路。<br/>
     ///     · **未开启版本隔离时直接拒绝**：此时 mods / resourcepacks 由所有实例共享，
     ///       升级过程中的「更新到最新版」会改写共享文件，导致旧实例内容也被改掉。<br/>
-    ///     · 加载器不照搬旧版本号，而是重新查列表挑**支持目标版本的最新版**（Forge/NeoForge/
-    ///       Cleanroom/LiteLoader/Fabric/Legacy Fabric），这样迁移过去的 mod 才能直接用。<br/>
-    ///     · LabyMod 需要 channel + commit ref，自动挑选成本高，会明确告知已跳过。<br/>
+    ///     · 不更换加载器：新实例只安装所选目标版本的原版；迁移过去的 Mod 能否加载取决于新实例是否自带相应加载器。<br/>
     ///     · 存档不迁移（跨版本不兼容）。
     /// </summary>
     /// <param name="oldInstance">当前（要升级的）实例。</param>
@@ -885,19 +616,8 @@ internal static class ModBulkUpdate
                     return;
             }
 
-            var request = BuildUpgradeRequest(oldInstance, latestVersion, out var skippedLoaders);
-            if (skippedLoaders.Count > 0)
-            {
-                ModBase.Log($"[BulkUpdate] 以下加载器无法自动选版本，已跳过：{string.Join("、", skippedLoaders)}",
-                    ModBase.LogLevel.Hint);
-                if (ModMain.MyMsgBox(
-                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.LoaderSkipped",
-                            string.Join("、", skippedLoaders), latestVersion),
-                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Title"),
-                        Lang.Text("Instance.Overall.BulkUpdate.Upgrade.Continue"),
-                        Lang.Text("Common.Action.Cancel"), isWarn: true) != 1)
-                    return;
-            }
+            // 分支说明：纯原版升级请求，不更换加载器。
+            var request = BuildVanillaUpgradeRequest(oldInstance, latestVersion);
 
             // 分支说明：升级前检查旧实例的 Mod 是否兼容目标版本，把不兼容的列出，
             // 让用户在对话框里勾选要禁用的（默认全选）。只改新实例，旧实例保持原样。
