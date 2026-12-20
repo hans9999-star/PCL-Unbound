@@ -532,7 +532,11 @@ internal static class ModBedrock
     ///     UWP 版本的 Update ID 需要在调用前先用 <see cref="ModBedrockUwpResolve" />
     ///     解析成真实下载链，通过 <paramref name="downloadUrl" /> 传入。
     /// </summary>
-    public static void StartDownloadWithLoader(BedrockVersionInfo version, string downloadUrl = "")
+    /// <param name="version">目标版本。</param>
+    /// <param name="downloadUrl">下载直链；为空时取 <paramref name="version" /> 的直链。</param>
+    /// <param name="onFinished">下载成功完成时触发，用于「下载后自动安装」等后续动作。</param>
+    public static void StartDownloadWithLoader(BedrockVersionInfo version, string downloadUrl = "",
+        Action? onFinished = null)
     {
         try
         {
@@ -566,9 +570,14 @@ internal static class ModBedrock
                 OnStateChanged = loaderBase =>
                 {
                     if (loaderBase.State == ModBase.LoadState.Finished)
+                    {
                         HintService.Hint($"基岩版 {version.Version} 下载完成");
+                        onFinished?.Invoke();
+                    }
                     else if (loaderBase.State == ModBase.LoadState.Failed)
+                    {
                         HintService.Hint($"基岩版 {version.Version} 下载失败");
+                    }
                 }
             };
 

@@ -1,21 +1,76 @@
 <local:MyPageRight x:Class="PCL.PageDownloadBedrock"
-                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                   xmlns:local="clr-namespace:PCL"
-                   mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
-                   PanScroll="{Binding ElementName=PanBack}">
-    <!-- 分支说明：纯基岩版**游戏版本**下载页（材质包/模组已拆到独立左栏子分类）。
-         结构照搬 Java 版下载页（PageDownloadClient）——
-         一个 PanMain 容器 + 动态生成的分类卡片（MyCard，可折叠）+ 版本项（MyListItem，高 42）。 -->
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:local="clr-namespace:PCL"
+                    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+                    PanScroll="{Binding ElementName=PanBack}">
+    <!-- 分支说明：基岩版游戏版本下载页（材质包/模组已拆到独立左栏子分类）。
+          界面模仿 Java 版安装页（PageDownloadInstall）：
+          上半部是版本列表，点某个版本进入「选项页」，选项页顶部有返回箭头 + 方块图标 + 版本名，
+          下面是两个互斥单选的选项卡片（实例共存 / 替换当前官方版），底部是「开始下载」按钮。 -->
     <Grid>
-        <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                              x:Name="PanBack">
-            <StackPanel Orientation="Vertical" Margin="5">
-                <StackPanel Name="PanMain" Margin="20,20,20,5" Grid.IsSharedSizeScope="True" />
-            </StackPanel>
-        </local:MyScrollViewer>
+        <Grid Name="PanAllBack">
+            <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  x:Name="PanBack">
+                <Grid Margin="25,10,25,25" Name="PanInner">
+                    <!-- 版本列表页 -->
+                    <StackPanel x:Name="PanMain" Grid.IsSharedSizeScope="True" Margin="0,0,0,-10">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                    </StackPanel>
+
+                    <!-- 选项页（点版本后显示） -->
+                    <StackPanel x:Name="PanSelect" Visibility="Collapsed" Opacity="0"
+                                IsHitTestVisible="False" Margin="0,0,0,45">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform X="40" />
+                        </StackPanel.RenderTransform>
+
+                        <!-- 顶部：返回 + 方块图标 + 版本名 -->
+                        <local:MyCard Margin="0,15,0,3" UseAnimation="False" Height="62">
+                            <local:MyIconButton HorizontalAlignment="Left" Theme="Black" Opacity="0.6"
+                                                x:Name="BtnBack" Margin="13,0,0,0" Height="26" Width="26"
+                                                LogoScale="0.87"
+                                                SvgIcon="lucide/arrow-left" />
+                            <local:MyImage x:Name="ImgLogo" Margin="52,0,0,0" VerticalAlignment="Center"
+                                           HorizontalAlignment="Left" Height="32"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                            <local:MyTextBox Margin="93,0,16,0" Padding="-1,0" MinHeight="30" FontSize="15"
+                                             VerticalAlignment="Center" x:Name="TextSelectName" MaxLength="70"
+                                             HasBackground="False" IsReadOnly="True" />
+                        </local:MyCard>
+
+                        <!-- 选项一：实例共存（仅 UWP .appx 可用） -->
+                        <local:MyCard Title="{DynamicResource Bedrock.Install.Coexist}" Height="40" Margin="0,12,0,0"
+                                      x:Name="CardCoexist">
+                            <Grid x:Name="PanCoexistInfo" Height="18" Margin="132,11,15,0" VerticalAlignment="Top">
+                                <TextBlock x:Name="LabCoexist" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </local:MyCard>
+
+                        <!-- 选项二：替换当前官方版（覆盖安装，带回滚） -->
+                        <local:MyCard Title="{DynamicResource Bedrock.Install.Replace}" Height="40" Margin="0,12,0,0"
+                                      x:Name="CardReplace">
+                            <Grid x:Name="PanReplaceInfo" Height="18" Margin="132,11,15,0" VerticalAlignment="Top">
+                                <TextBlock x:Name="LabReplace" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </local:MyCard>
+                    </StackPanel>
+                </Grid>
+            </local:MyScrollViewer>
+
+            <!-- 底部「开始下载」按钮（仅选项页显示） -->
+            <local:MyExtraTextButton x:Name="BtnStart" Text="{DynamicResource Download.Install.StartDownload}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                     LogoScale="0.95"
+                                     SvgIcon="lucide/download" />
+        </Grid>
+
         <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40,0"
                       SnapsToDevicePixels="True" x:Name="PanLoad" UseAnimation="False">
             <local:MyLoading Text="{DynamicResource Bedrock.Download.Loading}" Margin="20,20,20,17"

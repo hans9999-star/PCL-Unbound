@@ -2203,6 +2203,12 @@
     <sys:String x:Key="Bedrock.Empty.Desc">基岩版需要在微软商店安装（购买后可安装）。装好后回到这里点「刷新」即可看到。</sys:String>
     <sys:String x:Key="Bedrock.Empty.OpenStore">打开微软商店</sys:String>
     <sys:String x:Key="Bedrock.Download.Title">下载其它版本</sys:String>
+    <sys:String x:Key="Bedrock.Install.Coexist">实例共存</sys:String>
+    <sys:String x:Key="Bedrock.Install.Replace">替换当前官方版</sys:String>
+    <sys:String x:Key="Bedrock.Install.State.Selected">已选择</sys:String>
+    <sys:String x:Key="Bedrock.Install.Cached">已缓存，直接安装</sys:String>
+    <sys:String x:Key="Bedrock.Install.Resolving">正在解析下载链接……</sys:String>
+    <sys:String x:Key="Bedrock.Install.ResolveFailed">无法解析该版本的下载链接</sys:String>
     <sys:String x:Key="Bedrock.Loose.Title">安装为独立实例</sys:String>
     <sys:String x:Key="Bedrock.Loose.Confirm">将把 %s 解包到独立文件夹，改写为独立包身份后以松散文件注册安装。这样可与现有的基岩版版本共存、互不影响，需要开发者模式。继续吗？</sys:String>
     <sys:String x:Key="Bedrock.Loose.Extracting">正在解包到实例目录…</sys:String>

@@ -964,6 +964,9 @@ public partial class FormMain
         if (pageCurrent == PageType.Download && PageCurrentSub == PageSubType.DownloadInstall &&
             ModMain.frmDownloadInstall.isInSelectPage)
             ModMain.frmDownloadInstall.ExitSelectPage();
+        else if (pageCurrent == PageType.Download && PageCurrentSub == PageSubType.DownloadBedrock &&
+                 ModMain.frmDownloadBedrock is { isInSelectPage: true })
+            ModMain.frmDownloadBedrock.ExitSelectPage();
         else if (pageCurrent == PageType.InstanceSetup && PageCurrentSub == PageSubType.VersionInstall &&
                  ModMain.frmInstanceInstall.isInSelectPage)
             ModMain.frmInstanceInstall.ExitSelectPage();

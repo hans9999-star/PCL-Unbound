@@ -230,6 +230,14 @@ public partial class PageDownloadLeft : IRefreshable
         ModMain.frmDownloadInstall.ExitSelectPage();
     }
 
+    /// <summary>再点左栏「基岩版」时，退出其选项页返回版本列表。</summary>
+    private void ItemBedrock_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!ItemBedrock.Checked)
+            return;
+        ModMain.frmDownloadBedrock?.ExitSelectPage();
+    }
+
     #region 页面切换
 
     /// <summary>
@@ -242,6 +250,7 @@ public partial class PageDownloadLeft : IRefreshable
         InitializeComponent();
         ItemInstall.Check += PageCheck;
         ItemBedrock.Check += PageCheck;
+        ItemBedrock.Click += ItemBedrock_Click;
         ItemBedrockPack.Check += PageCheck;
         ItemBedrockAddon.Check += PageCheck;
         ItemMod.Check += PageCheck;
