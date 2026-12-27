@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows.Controls;
 using System.Windows.Input;
 using PCL.Core.App;
@@ -25,7 +25,7 @@ public partial class MyMsgLogin
         // Handles
         Loaded += Load;
         Btn1.Click += Btn1_Click;
-        Btn3.Click += Btn3_Click;
+        // 分支说明：Btn3 的 Click 已在 MyMsgLogin.xaml 里绑定过 Btn3_Click，这里不能再 += 一次，否则取消会被处理两遍。
         PanBorder.MouseLeftButtonDown += Drag;
         LabTitle.MouseLeftButtonDown += Drag;
     }

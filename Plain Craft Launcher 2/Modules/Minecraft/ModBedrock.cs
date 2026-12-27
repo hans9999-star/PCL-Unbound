@@ -27,7 +27,7 @@ public sealed class BedrockInstallation
     /// <summary>包家族名，例如 Microsoft.MinecraftUWP_8wekyb3d8bbwe。</summary>
     public string FamilyName { get; init; } = "";
 
-    /// <summary>应用 ID，通常是 Game。</summary>
+    /// <summary>应用 ID（包清单里的 Application Id，如 App 或 Game，因包与版本而异，必须从清单读取）。</summary>
     public string AppId { get; init; } = "";
 
     /// <summary>安装位置。</summary>
@@ -96,21 +96,37 @@ internal static class ModBedrock
     /// <summary>松散注册实例的包名前缀（ModBedrockLoose 生成的独立包）。</summary>
     public const string LooseInstancePrefix = "PCL.Bedrock.Instance";
 
-    /// <summary>从实例目录的 AppxManifest.xml 读出第一个 Application 的 Id。</summary>
+    /// <summary>
+    ///     从安装目录的 AppxManifest.xml 读出真正的 Application Id。<br/>
+    ///     分支说明：AppId 因包、因版本而异，不能硬编码 —— 例如官方正式版 1.21.50.7 的清单是 <c>App</c>
+    ///     （Minecraft.Windows.exe），预览版与 1.26.7101.0 是 <c>Game</c>（GameLaunchHelper.exe）。
+    ///     XPath 用 local-name() 匹配，不依赖清单的默认命名空间前缀。
+    /// </summary>
     private static string? ReadManifestAppId(string installLocation)
     {
         try
         {
+            if (string.IsNullOrEmpty(installLocation)) return null;
             var path = Path.Combine(installLocation, "AppxManifest.xml");
             if (!File.Exists(path)) return null;
 
-            var doc = new System.Xml.XmlDocument();
-            doc.Load(path);
-            var ns = new System.Xml.XmlNamespaceManager(doc.NameTable);
-            ns.AddNamespace("f", "http://schemas.microsoft.com/appx/manifest/foundation/windows10");
+            var doc = new System.Xml.XmlDocument { XmlResolver = null };
+            var settings = new System.Xml.XmlReaderSettings
+            {
+                DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+                XmlResolver = null
+            };
+            using (var reader = System.Xml.XmlReader.Create(path, settings))
+                doc.Load(reader);
 
-            var app = doc.SelectSingleNode("//f:Application", ns) as System.Xml.XmlElement;
-            return app?.GetAttribute("Id");
+            var apps = doc.SelectNodes("/*[local-name()='Package']/*[local-name()='Applications']/*[local-name()='Application']");
+            if (apps is null) return null;
+            foreach (System.Xml.XmlElement app in apps)
+            {
+                var id = app.GetAttribute("Id").Trim();
+                if (!string.IsNullOrEmpty(id)) return id;
+            }
+            return null;
         }
         catch (Exception ex)
         {
@@ -130,11 +146,17 @@ internal static class ModBedrock
 
         try
         {
-            // 一次查全部已知包名 + 松散注册实例前缀，减少 PowerShell 启动次数
+            // 一次查全部已知包名 + 松散注册实例前缀，减少 PowerShell 启动次数。
+            // 分支说明：AppId 不在 Get-AppxPackage 的输出里，且不同包、不同版本并不固定（官方正式版可能是 App 或 Game），
+            // 所以在同一次查询里从系统已注册的清单读取真正的 Application Id（Get-AppxPackageManifest 不依赖目录 ACL）。
             var filter = string.Join(" -or ", KnownPackages.Select(n => $"$_.Name -eq '{n}'"));
             var command =
-                $"Get-AppxPackage | Where-Object {{ {filter} -or $_.Name -like '{LooseInstancePrefix}*' }} | " +
-                "Select-Object Name,Version,PackageFamilyName,InstallLocation,PackageFullName | ConvertTo-Json -Compress";
+                "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                "Get-AppxPackage | Where-Object { " + filter + " -or $_.Name -like '" + LooseInstancePrefix + "*' } | ForEach-Object { " +
+                "$appId = $null; try { $m = Get-AppxPackageManifest -Package $_.PackageFullName -ErrorAction Stop; " +
+                "$appId = @($m.Package.Applications.Application | Where-Object { $_.Id } | Select-Object -First 1).Id } catch { }; " +
+                "[pscustomobject]@{ Name = $_.Name; Version = $_.Version; PackageFamilyName = $_.PackageFamilyName; " +
+                "InstallLocation = $_.InstallLocation; PackageFullName = $_.PackageFullName; AppId = $appId } } | ConvertTo-Json -Compress";
 
             var psi = new ProcessStartInfo
             {
@@ -167,22 +189,29 @@ internal static class ModBedrock
                 if (item is null) continue;
 
                 var name = item["Name"]?.GetValue<string>() ?? "";
+                var version = item["Version"]?.GetValue<string>() ?? "";
                 var family = item["PackageFamilyName"]?.GetValue<string>() ?? "";
                 var location = item["InstallLocation"]?.GetValue<string>() ?? "";
 
-                // 分支说明：AppId 不在 Get-AppxPackage 的输出里。
-                // · 官方基岩版的 AppId 固定是 Game；
-                // · 松散注册实例（PCL.Bedrock.Instance*）的 AppId 是 App（我们改写 manifest 时保留的），
-                //   硬编码 Game 会导致 AUMID 错误 —— explorer 找不到应用就回退打开「文档」文件夹。
-                //   所以松散实例要从 manifest 里读出真实 AppId。
-                var appId = "Game";
-                if (name.StartsWith(LooseInstancePrefix, StringComparison.OrdinalIgnoreCase))
-                    appId = ReadManifestAppId(location) ?? "App";
+                // 分支说明：AppId 因包、因版本而异，绝不能硬编码。
+                // · 官方正式版 1.21.50.7 的清单是 Id=App（Minecraft.Windows.exe）；
+                // · 较新的正式版（1.26.7101.0）与预览版是 Id=Game（GameLaunchHelper.exe）；
+                // · 松散注册实例（PCL.Bedrock.Instance*）是 Id=App。
+                // 硬编码成 Game 会让 1.21.x 正式版的 AUMID 错误 —— explorer 找不到应用就回退打开「文档」文件夹。
+                // 优先用 PowerShell 从已注册清单读出的 AppId；没取到时兜底直接读安装目录的 AppxManifest.xml。
+                var appId = (item["AppId"]?.GetValue<string>() ?? "").Trim();
+                if (string.IsNullOrEmpty(appId))
+                    appId = (ReadManifestAppId(location) ?? "").Trim();
+                if (string.IsNullOrEmpty(appId))
+                {
+                    ModBase.Log($"[Bedrock] 无法从清单确定 {name} {version} 的 Application Id，已跳过该包", ModBase.LogLevel.Developer);
+                    continue;
+                }
 
                 var install = new BedrockInstallation
                 {
                     PackageName = name,
-                    Version = item["Version"]?.GetValue<string>() ?? "",
+                    Version = version,
                     FamilyName = family,
                     AppId = appId,
                     InstallLocation = location
@@ -210,26 +239,36 @@ internal static class ModBedrock
     /// <summary>
     ///     启动一个基岩版。<br/>
     ///     分支说明：用 explorer 走 shell:appsFolder 协议。AUMID 必须正确 ——
-    ///     官方包 AppId 是 Game，松散注册实例的 AppId 是 App（枚举时已从 manifest 读取）。
+    ///     包家族名 + 包清单里真正的 Application Id（由 <see cref="GetInstalled" /> 从清单读取，不硬编码；
+    ///     正式版不同版本可能是 App 或 Game，松散注册实例是 App）。
     ///     AUMID 错误时 explorer 会静默失败并打开「文档」文件夹。
     /// </summary>
     /// <returns>启动命令是否成功发出；不代表游戏一定起来了。</returns>
     public static bool Launch(BedrockInstallation installation)
     {
-        if (installation is null || string.IsNullOrEmpty(installation.Aumid))
+        if (installation is null || string.IsNullOrEmpty(installation.PackageName) || string.IsNullOrEmpty(installation.FamilyName))
         {
-            ModBase.Log("[Bedrock] 启动失败：AUMID 为空", ModBase.LogLevel.Hint);
+            ModBase.Log("[Bedrock] 启动失败：安装信息不完整", ModBase.LogLevel.Hint);
             return false;
         }
 
         try
         {
-            ModBase.Log($"[Bedrock] 启动 {installation.DisplayName} {installation.Version}（{installation.Aumid}）");
+            // 分支说明：调用方（启动页缓存、选择页写回、下载页安装后的旧对象）可能持有覆盖安装前的枚举结果，
+            // 其中的版本号与 AppId 都已过期。启动前一律按当前系统状态重新解析，绝不拿缓存的旧 AUMID 去启动。
+            var target = ResolveLaunchTarget(installation);
+            if (target is null || string.IsNullOrEmpty(target.Aumid))
+            {
+                ModBase.Log($"[Bedrock] 启动失败：当前系统中未找到已注册的 {installation.PackageName}（{installation.Version}），可能已被卸载或仍在安装中", ModBase.LogLevel.Hint);
+                return false;
+            }
+
+            ModBase.Log($"[Bedrock] 启动 {target.DisplayName} {target.Version}（{target.Aumid}）");
 
             var psi = new ProcessStartInfo
             {
                 FileName = "explorer.exe",
-                Arguments = $"shell:appsFolder\\{installation.Aumid}",
+                Arguments = $"shell:appsFolder\\{target.Aumid}",
                 UseShellExecute = true
             };
 
@@ -241,6 +280,27 @@ internal static class ModBedrock
             ModBase.Log(ex, "[Bedrock] 启动基岩版失败", ModBase.LogLevel.Hint);
             return false;
         }
+    }
+
+    /// <summary>
+    ///     按当前系统状态重新解析要启动的基岩版。<br/>
+    ///     分支说明：用包名 + 包家族名匹配当前真正已注册的包 —— 覆盖安装后版本号会变（如 1.26.7101.0 → 1.21.5007.0），
+    ///     AppId 也可能跟着变（Game → App）。匹配到就使用实时读到的版本号与 AUMID；匹配不到返回 null，不拿过期 AUMID 去碰运气。
+    /// </summary>
+    private static BedrockInstallation? ResolveLaunchTarget(BedrockInstallation installation)
+    {
+        var installed = GetInstalled();
+        var match = installed.FirstOrDefault(v =>
+            string.Equals(v.PackageName, installation.PackageName, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(v.FamilyName, installation.FamilyName, StringComparison.OrdinalIgnoreCase));
+        if (match is null)
+        {
+            ModBase.Log($"[Bedrock] 实时枚举中未找到 {installation.PackageName}（{installation.FamilyName}），已枚举到 {installed.Count} 个包", ModBase.LogLevel.Developer);
+            return null;
+        }
+        if (!string.Equals(match.Aumid, installation.Aumid, StringComparison.Ordinal))
+            ModBase.Log($"[Bedrock] 启动目标已刷新：{installation.DisplayName} {installation.Version}（{installation.Aumid}）→ {match.DisplayName} {match.Version}（{match.Aumid}）");
+        return match;
     }
 
     /// <summary>打开微软商店里基岩版的页面（没装时用来引导安装）。</summary>
@@ -800,10 +860,15 @@ internal static class ModBedrock
         try
         {
             var safeName = packageName.Replace("'", "''");
+            // 同时从已注册清单读取真正的 Application Id（不同版本可能是 App 或 Game），不硬编码
             var command =
                 "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
-                $"$p = Get-AppxPackage -Name '{safeName}' | Select-Object -First 1 Name,Version,PackageFamilyName,InstallLocation,PackageFullName; " +
-                "if ($null -eq $p) { 'null' } else { $p | ConvertTo-Json -Compress }";
+                $"$p = Get-AppxPackage -Name '{safeName}' | Select-Object -First 1; " +
+                "if ($null -eq $p) { 'null' } else { " +
+                "$appId = $null; try { $m = Get-AppxPackageManifest -Package $p.PackageFullName -ErrorAction Stop; " +
+                "$appId = @($m.Package.Applications.Application | Where-Object { $_.Id } | Select-Object -First 1).Id } catch { }; " +
+                "[pscustomobject]@{ Name = $p.Name; Version = $p.Version; PackageFamilyName = $p.PackageFamilyName; " +
+                "InstallLocation = $p.InstallLocation; PackageFullName = $p.PackageFullName; AppId = $appId } | ConvertTo-Json -Compress }";
 
             var psi = new ProcessStartInfo
             {
@@ -840,13 +905,17 @@ internal static class ModBedrock
             var item = JsonNode.Parse(json);
             var name = item?["Name"]?.GetValue<string>() ?? "";
             if (string.IsNullOrEmpty(name)) return (false, null);
+            var location = item?["InstallLocation"]?.GetValue<string>() ?? "";
+            var appId = item?["AppId"]?.GetValue<string>() ?? "";
+            if (string.IsNullOrEmpty(appId))
+                appId = ReadManifestAppId(location) ?? "";
             return (true, new BedrockInstallation
             {
                 PackageName = name,
                 Version = item?["Version"]?.GetValue<string>() ?? "",
                 FamilyName = item?["PackageFamilyName"]?.GetValue<string>() ?? "",
-                AppId = "Game",
-                InstallLocation = item?["InstallLocation"]?.GetValue<string>() ?? ""
+                AppId = appId,
+                InstallLocation = location
             });
         }
         catch (Exception ex)

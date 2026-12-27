@@ -52,11 +52,9 @@ public partial class PageLaunchLeft
         Loaded += PageLaunchLeft_Loaded;
         WeakLanguageChanged.Add(this, OnLanguageChanged);
         // Handles
-        BtnInstance.Click += BtnInstance_Click;
-        BtnLaunch.Click += BtnLaunch_Click;
+        // 分支说明：BtnInstance / BtnMore / BtnLaunch / BtnCancel 的 Click 已在 PageLaunchLeft.xaml 里用 Click="..." 绑定过，
+        // 这里不能再 += 一次，否则一次点击会触发两次处理函数（启动按钮会连续发出两次启动命令）。
         BtnLaunch.Loaded += (_, _) => RefreshButtonsUI();
-        BtnCancel.Click += BtnCancel_Click;
-        BtnMore.Click += BtnMore_Click;
         PanLaunchingInfo.SizeChanged += PanLaunchingInfo_SizeChangedW;
         PanLaunchingInfo.SizeChanged += PanLaunchingInfo_SizeChangedH;
     }
@@ -224,6 +222,13 @@ public partial class PageLaunchLeft
              ModMain.frmMain.pageRight.PageState != MyPageRight.PageStates.ContentStay &&
              ModMain.frmMain.pageRight.PageState != MyPageRight.PageStates.ContentEnter))
             return;
+        // 分支说明：基岩版模式下，主界面的回车快捷键会直接调用本方法（不走 BtnLaunch.Click），
+        // 这里必须先走基岩版启动流程，否则会错误地进入 Java 版启动链。
+        if (_isBedrockMode)
+        {
+            LaunchBedrock();
+            return;
+        }
         // 愚人节处理
         if (ModMain.isAprilEnabled && !ModMain.isAprilGiveup)
         {

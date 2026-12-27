@@ -17,7 +17,7 @@ public partial class PageLoginProfileSkin
         PanData.MouseLeave += HidePanel;
         BtnSkin.Click += BtnSkin_Click;
         BtnEdit.Click += BtnEdit_Click;
-        BtnSelect.Click += ChangeProfile;
+        // 分支说明：BtnSelect 的 Click 已在 PageLoginProfileSkin.xaml 里绑定过 ChangeProfile，这里不能再 += 一次。
     }
 
     /// <summary>
