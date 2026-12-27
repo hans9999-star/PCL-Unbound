@@ -692,6 +692,7 @@
     <sys:String x:Key="Download.Left.Forge">Forge</sys:String>
     <sys:String x:Key="Download.Left.Hint.Refreshing">正在重新整理……</sys:String>
     <sys:String x:Key="Download.Left.Installation">安裝套件</sys:String>
+    <sys:String x:Key="Download.Left.Java">Java 版</sys:String>
     <sys:String x:Key="Download.Left.LabyMod">LabyMod</sys:String>
     <sys:String x:Key="Download.Left.LegacyFabric">Legacy Fabric</sys:String>
     <sys:String x:Key="Download.Left.LiteLoader">LiteLoader</sys:String>
