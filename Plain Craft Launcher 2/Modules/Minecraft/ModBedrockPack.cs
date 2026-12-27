@@ -18,7 +18,7 @@ namespace PCL;
 ///       <c>resource_packs\</c> 或 <c>behavior_packs\</c>，游戏下次启动时自动导入。<br/>
 ///     · 基岩版数据目录按包家族名区分：<c>%LOCALAPPDATA%\Packages\&lt;PackageFamilyName&gt;\LocalState\games\com.mojang</c>。
 /// </summary>
-internal static class ModBedrockPack
+public static class ModBedrockPack
 {
     /// <summary>CurseForge 的 Minecraft Bedrock 游戏 ID。</summary>
     public const int GameId = 78022;
@@ -29,8 +29,56 @@ internal static class ModBedrockPack
     /// <summary>Bedrock 分区的「Addons」（行为包/模组）分类。</summary>
     public const int ClassIdAddons = 4984;
 
-    /// <summary>搜索页大小。</summary>
-    private const int PageSize = 50;
+    /// <summary>搜索页大小（与 Java 版资源下载页一致）。</summary>
+    public const int PageSize = 40;
+
+    /// <summary>搜索排序方式。</summary>
+    public enum PackSort
+    {
+        /// <summary>下载量（CurseForge sortField=6）。</summary>
+        Downloads = 0,
+
+        /// <summary>相关性（CurseForge sortField=4）。</summary>
+        Relevance = 1,
+
+        /// <summary>最新发布（CurseForge sortField=11）。</summary>
+        Newest = 2,
+
+        /// <summary>最近更新（CurseForge sortField=3）。</summary>
+        Updated = 3
+    }
+
+    /// <summary>CurseForge 排序字段映射。</summary>
+    private static int SortFieldOf(PackSort sort) => sort switch
+    {
+        PackSort.Relevance => 4,
+        PackSort.Newest => 11,
+        PackSort.Updated => 3,
+        _ => 6
+    };
+
+    /// <summary>搜索结果：结果列表 + 总数（用于分页）。</summary>
+    public sealed class PackSearchResult
+    {
+        /// <summary>当前页内容包。</summary>
+        public List<PackProject> Projects { get; init; } = [];
+
+        /// <summary>总结果数（0 表示未知）。</summary>
+        public int TotalCount { get; init; }
+    }
+
+    /// <summary>一个内容包分类（CurseForge 平级/可重叠标签）。</summary>
+    public sealed class PackCategory
+    {
+        /// <summary>分类 ID。</summary>
+        public int Id { get; init; }
+
+        /// <summary>英文名称（来自 CurseForge）。</summary>
+        public string Name { get; init; } = "";
+
+        /// <summary>父分类 ID（无父级时为自身 classId）。</summary>
+        public int ParentId { get; init; }
+    }
 
     /// <summary>一个基岩版内容包工程。</summary>
     public sealed class PackProject
@@ -44,14 +92,26 @@ internal static class ModBedrockPack
         /// <summary>简介。</summary>
         public string Summary { get; init; } = "";
 
-        /// <summary>缩略图（media.forgecdn.net，MyListItem 支持 http Logo）。</summary>
+        /// <summary>Slug（用于拼 CurseForge 网页地址）。</summary>
+        public string Slug { get; init; } = "";
+
+        /// <summary>项目官网地址。</summary>
+        public string WebsiteUrl { get; init; } = "";
+
+        /// <summary>缩略图（media.forgecdn.net，MyImage 支持 http Logo）。</summary>
         public string LogoUrl { get; init; } = "";
 
         /// <summary>下载量。</summary>
-        public int DownloadCount { get; init; }
+        public long DownloadCount { get; init; }
 
-        /// <summary>最后更新时间（UTC）。</summary>
+        /// <summary>首次发布时间（UTC）。</summary>
+        public DateTime ReleasedAt { get; init; }
+
+        /// <summary>最后更新时间（UTC，优先于首次发布时间展示）。</summary>
         public DateTime LastUpdate { get; init; }
+
+        /// <summary>内容包携带的分类标签。</summary>
+        public List<PackCategory> Categories { get; init; } = [];
 
         /// <summary>主文件（最新可用文件）。</summary>
         public PackFile? MainFile { get; init; }
@@ -68,22 +128,28 @@ internal static class ModBedrockPack
 
     /// <summary>
     ///     搜索 Bedrock 内容包。<br/>
-    ///     关键词为空时返回「下载量最高」的热门列表。
+    ///     关键词为空时返回按当前排序的列表（下载量默认）。
     /// </summary>
-    /// <param name="keyword">搜索关键词；空为热门。</param>
+    /// <param name="keyword">搜索关键词；空为热门。中文关键词无效（CurseForge 只接受英文）。</param>
+    /// <param name="sort">排序方式。</param>
+    /// <param name="categoryId">分类 ID；null 表示全部分类。</param>
     /// <param name="classId">分类 ID：材质包 6929 / Addon 4984。</param>
     /// <param name="page">页码（0 起）。</param>
-    public static List<PackProject> Search(string keyword, int classId = ClassIdTexturePacks, int page = 0)
+    /// <param name="pageSize">每页数量。</param>
+    public static PackSearchResult Search(string keyword, PackSort sort = PackSort.Downloads,
+        int? categoryId = null, int classId = ClassIdTexturePacks, int page = 0, int pageSize = PageSize)
     {
         var url =
             $"https://api.curseforge.com/v1/mods/search?gameId={GameId}&classId={classId}" +
-            $"&sortField=6&sortOrder=desc&pageSize={PageSize}";
+            $"&sortField={SortFieldOf(sort)}&sortOrder=desc&pageSize={Math.Max(1, pageSize)}";
         if (!string.IsNullOrWhiteSpace(keyword))
             url += "&searchFilter=" + Uri.EscapeDataString(keyword.Trim());
+        if (categoryId is > 0)
+            url += "&categoryId=" + categoryId.Value;
         if (page > 0)
-            url += "&index=" + page * PageSize;
+            url += "&index=" + page * pageSize;
 
-        var json = ModDownload.DlModRequest<JsonObject>(url);
+        var json = RequestWithRetry(url);
         var data = json["data"] as JsonArray ?? [];
 
         var result = new List<PackProject>();
@@ -97,14 +163,153 @@ internal static class ModBedrockPack
                 Id = obj["id"]?.ToString() ?? "",
                 Name = obj["name"]?.ToString() ?? "",
                 Summary = obj["summary"]?.ToString() ?? "",
+                Slug = obj["slug"]?.ToString() ?? "",
+                WebsiteUrl = (obj["links"] as JsonObject)?["websiteUrl"]?.ToString() ?? "",
                 LogoUrl = GetLogoUrl(obj["logo"] as JsonObject),
-                DownloadCount = obj["downloadCount"]?.GetValue<int>() ?? 0,
-                LastUpdate = obj["dateReleased"] is JsonValue v && v.TryGetValue<DateTime>(out var dt) ? dt : DateTime.MinValue,
+                DownloadCount = obj["downloadCount"] is JsonValue dv && dv.TryGetValue<long>(out var count) ? count : 0,
+                ReleasedAt = ReadDate(obj, "dateReleased"),
+                LastUpdate = ReadDate(obj, "dateModified"),
+                Categories = ReadCategories(obj["categories"] as JsonArray),
                 MainFile = mainFile
             });
         }
 
+        var total = json["pagination"]?["totalCount"] is JsonValue pv && pv.TryGetValue<int>(out var totalCount)
+            ? Math.Max(0, totalCount)
+            : result.Count;
+
+        return new PackSearchResult { Projects = result, TotalCount = total };
+    }
+
+    /// <summary>拉取指定 classId 下的分类列表（动态；失败返回空列表，不抛异常）。</summary>
+    public static List<PackCategory> CategoriesGet(int classId)
+    {
+        var url = $"https://api.curseforge.com/v1/categories?gameId={GameId}&classId={classId}";
+        try
+        {
+            var json = RequestWithRetry(url);
+            var data = json["data"] as JsonArray;
+            if (data is null || data.Count == 0) return [];
+            var result = new List<PackCategory>(data.Count);
+            foreach (var item in data)
+            {
+                if (item is not JsonObject obj) continue;
+                result.Add(new PackCategory
+                {
+                    Id = obj["id"]?.GetValue<int>() ?? 0,
+                    Name = obj["name"]?.ToString() ?? "",
+                    ParentId = obj["parentCategoryId"]?.GetValue<int>() ?? classId
+                });
+            }
+            return result;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 拉取分类列表失败", ModBase.LogLevel.Developer);
+            return [];
+        }
+    }
+
+    private static DateTime ReadDate(JsonObject obj, string key)
+        => obj[key] is JsonValue v && v.TryGetValue<DateTime>(out var dt) ? dt : DateTime.MinValue;
+
+    private static List<PackCategory> ReadCategories(JsonArray? categories)
+    {
+        var result = new List<PackCategory>();
+        if (categories is null) return result;
+        foreach (var item in categories)
+        {
+            if (item is not JsonObject obj) continue;
+            var id = obj["id"]?.GetValue<int>() ?? 0;
+            if (id <= 0) continue;
+            result.Add(new PackCategory
+            {
+                Id = id,
+                Name = obj["name"]?.ToString() ?? "",
+                ParentId = obj["parentCategoryId"]?.GetValue<int>() ?? 0
+            });
+        }
         return result;
+    }
+
+    /// <summary>内置兜底分类表：材质包 classId=6929（与 CurseForge API 返回一致）。</summary>
+    public static List<PackCategory> GetDefaultTextureCategories()
+    {
+        return
+        [
+            new() { Id = 6937, Name = "x64", ParentId = 6929 },
+            new() { Id = 6938, Name = "x128", ParentId = 6929 },
+            new() { Id = 6930, Name = "Miscellaneous", ParentId = 6929 },
+            new() { Id = 6935, Name = "x16", ParentId = 6929 },
+            new() { Id = 6931, Name = "PvP", ParentId = 6929 },
+            new() { Id = 6933, Name = "Simplistic", ParentId = 6929 },
+            new() { Id = 6936, Name = "x32", ParentId = 6929 },
+            new() { Id = 6934, Name = "Themed", ParentId = 6929 },
+            new() { Id = 6932, Name = "Realistic", ParentId = 6929 },
+            new() { Id = 6939, Name = "Shaders", ParentId = 6929 },
+            new() { Id = 8952, Name = "ModJam 2025", ParentId = 6929 },
+            new() { Id = 10747, Name = "GUI", ParentId = 6929 },
+            new() { Id = 11330, Name = "3D Packs", ParentId = 6929 },
+            new() { Id = 11332, Name = "Enhanced Visuals", ParentId = 6929 },
+            new() { Id = 11333, Name = "Performance", ParentId = 6929 },
+            new() { Id = 11331, Name = "Utility", ParentId = 6929 }
+        ];
+    }
+
+    /// <summary>内置兜底分类表：Addon classId=4984（顶层标签优先，子标签紧随其后）。</summary>
+    public static List<PackCategory> GetDefaultAddonCategories()
+    {
+        return
+        [
+            new() { Id = 8834, Name = "Armor, Tools, and Weapons", ParentId = 4984 },
+            new() { Id = 8833, Name = "Horror", ParentId = 4984 },
+            new() { Id = 8829, Name = "Magic", ParentId = 4984 },
+            new() { Id = 4987, Name = "Texture Packs", ParentId = 4984 },
+            new() { Id = 4993, Name = "PvP", ParentId = 4987 },
+            new() { Id = 4986, Name = "Maps", ParentId = 4984 },
+            new() { Id = 8837, Name = "Performance", ParentId = 4984 },
+            new() { Id = 8831, Name = "Survival", ParentId = 4984 },
+            new() { Id = 4991, Name = "Mobs", ParentId = 4989 },
+            new() { Id = 4995, Name = "Simplistic", ParentId = 4987 },
+            new() { Id = 8826, Name = "Technology", ParentId = 4984 },
+            new() { Id = 4994, Name = "Realistic", ParentId = 4987 },
+            new() { Id = 4997, Name = "Themed", ParentId = 4987 },
+            new() { Id = 8827, Name = "Roleplay", ParentId = 4984 },
+            new() { Id = 8835, Name = "Multiplayer", ParentId = 4984 },
+            new() { Id = 8828, Name = "Fantasy", ParentId = 4984 },
+            new() { Id = 8830, Name = "Vanilla+", ParentId = 4984 },
+            new() { Id = 8836, Name = "Food", ParentId = 4984 },
+            new() { Id = 4992, Name = "Data Packs", ParentId = 4984 },
+            new() { Id = 8832, Name = "Utility", ParentId = 4984 },
+            new() { Id = 4989, Name = "Skins", ParentId = 4984 },
+            new() { Id = 4996, Name = "Miscellaneous", ParentId = 4987 },
+            new() { Id = 8825, Name = "Cosmetics", ParentId = 4984 },
+            new() { Id = 8940, Name = "ModJam 2025", ParentId = 4984 },
+            new() { Id = 9257, Name = "Minecraft Addon Maker", ParentId = 4984 },
+            new() { Id = 4990, Name = "Players", ParentId = 4989 }
+        ];
+    }
+
+    /// <summary>
+    ///     带重试的 CurseForge 请求：镜像源偶发 502，快速重试几次以提升成功率。
+    /// </summary>
+    private static JsonObject RequestWithRetry(string url)
+    {
+        Exception? last = null;
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                return ModDownload.DlModRequest<JsonObject>(url) ?? new JsonObject();
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                if (attempt < 3) System.Threading.Thread.Sleep(300 + attempt * 300);
+            }
+        }
+
+        throw last ?? new Exception("[Bedrock] CurseForge 请求失败：" + url);
     }
 
     /// <summary>取一个工程的完整文件列表（包含历史版本），供版本选择使用。</summary>

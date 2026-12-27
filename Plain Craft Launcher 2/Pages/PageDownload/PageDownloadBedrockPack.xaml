@@ -6,25 +6,88 @@
                    xmlns:local="clr-namespace:PCL"
                    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
                    PanScroll="{Binding ElementName=PanBack}">
-    <!-- 分支说明：基岩版内容包（材质包 / 模组）下载页 —— 独立的下载页左栏子分类。
-         结构与 Java 版资源下载页一致：顶部搜索框 + 卡片列表（MyCard，高 42 的 MyListItem）。 -->
+    <!-- 分支说明：基岩版内容包（材质包 / 模组）下载页 —— 与 Java 版资源下载页（PageComp）对齐：
+         顶部搜索框 + 筛选卡片（分类 / 排序 / 重置）+ 卡片列表 + 分页 + 加载态。 -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <local:MySearchBox x:Name="PanSearchBox" Margin="25,15,25,12" VerticalAlignment="Top"
-                            Grid.Row="0" />
+
+        <StackPanel Grid.Row="0" Margin="25,25,25,0">
+            <local:MySearchBox x:Name="PanSearchBox" Margin="0,0,0,15" SearchButtonVisibility="Visible" />
+            <local:MyCard Margin="0,0,0,15">
+                <Grid Margin="7" HorizontalAlignment="Stretch">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="1.0*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="1.0*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="28" />
+                    </Grid.RowDefinitions>
+                    <!--分类-->
+                    <TextBlock VerticalAlignment="Center" Grid.Row="0" Grid.Column="0"
+                               HorizontalAlignment="Left"
+                               Text="{DynamicResource Bedrock.Pack.Filter.Category}"
+                               Margin="5,0,5,0" />
+                    <local:MyComboBox x:Name="ComboSearchCategory" Grid.Row="0" Grid.Column="1"
+                                      MaxDropDownHeight="320" />
+                    <!--排序方式-->
+                    <TextBlock VerticalAlignment="Center" Grid.Row="0" Grid.Column="2"
+                               HorizontalAlignment="Left"
+                               Text="{DynamicResource Download.Comp.Filter.Sort}"
+                               Margin="5,0,5,0" />
+                    <local:MyComboBox x:Name="ComboSearchSort" Grid.Row="0" Grid.Column="3"
+                                      MaxDropDownHeight="320" />
+                    <!--重置-->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Column="4">
+                        <local:MyIconButton x:Name="BtnSearchReset"
+                                            SvgIcon="lucide/rotate-ccw"
+                                            ToolTip="{DynamicResource Download.Comp.Filter.Reset}"
+                                            LogoScale="0.9"
+                                            Margin="3,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </local:MyCard>
+        </StackPanel>
+
         <local:MyScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
-            <StackPanel Orientation="Vertical" Margin="5">
-                <StackPanel Name="PanMain" Margin="20,8,20,5" Grid.IsSharedSizeScope="True" />
+            <StackPanel Orientation="Vertical" Margin="25,0,25,25">
+                <StackPanel x:Name="PanContent">
+                    <local:MyHint x:Name="HintError" HasBorder="True" Theme="Yellow"
+                                  Margin="0,0,0,15" Visibility="Collapsed" />
+                    <local:MyCard x:Name="CardProjects" UseAnimation="False">
+                        <StackPanel x:Name="PanProjects" Margin="12" Grid.IsSharedSizeScope="True" />
+                    </local:MyCard>
+                    <local:MyCard Margin="0,15,0,0" x:Name="CardPages" HorizontalAlignment="Center"
+                                  Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Height="23" Margin="10,7">
+                            <local:MyIconButton x:Name="BtnPageFirst" IsEnabled="False" Opacity="0.2"
+                                                Margin="0,0.5,5,0.5" SvgIcon="lucide/chevrons-left"
+                                                ToolTip="{DynamicResource Bedrock.Pack.Page.First}" />
+                            <local:MyIconButton x:Name="BtnPageLeft" IsEnabled="False" Opacity="0.2"
+                                                Margin="0,0,5,0" SvgIcon="lucide/chevron-left"
+                                                ToolTip="{DynamicResource Bedrock.Pack.Page.Prev}" />
+                            <TextBlock x:Name="LabPage" Text="1"
+                                       Margin="8,0,13,0" FontSize="15" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ColorBrush3}" />
+                            <local:MyIconButton x:Name="BtnPageRight" Margin="0,0,30,0"
+                                                SvgIcon="lucide/chevron-right"
+                                                ToolTip="{DynamicResource Bedrock.Pack.Page.Next}" />
+                        </StackPanel>
+                    </local:MyCard>
+                </StackPanel>
+
+                <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"
+                              x:Name="PanLoad" UseAnimation="False" Margin="40,50" Visibility="Collapsed">
+                    <local:MyLoading Margin="20,20,20,17" x:Name="Load" HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" Text="{DynamicResource Bedrock.Pack.Loading}" />
+                </local:MyCard>
             </StackPanel>
         </local:MyScrollViewer>
-        <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40,0"
-                      SnapsToDevicePixels="True" x:Name="PanLoad" UseAnimation="False" Grid.Row="1">
-            <local:MyLoading Text="{DynamicResource Bedrock.Pack.Loading}" Margin="20,20,20,17"
-                             x:Name="Load" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </local:MyCard>
     </Grid>
 </local:MyPageRight>
