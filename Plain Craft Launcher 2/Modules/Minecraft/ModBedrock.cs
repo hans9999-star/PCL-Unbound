@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -52,6 +53,24 @@ public sealed class BedrockInstallation
 
     public override string ToString() => $"{DisplayName} {Version}";
 }
+
+/// <summary>覆盖安装（替换当前官方版）的最终结果，供 UI 给出准确提示。</summary>
+internal enum BedrockInstallOutcome
+{
+    /// <summary>新包安装成功。</summary>
+    Success,
+    /// <summary>新包没装上，但安装前的版本经核实仍完好（未执行回滚）。</summary>
+    FailedOldKept,
+    /// <summary>新包没装上，且查询本身失败、无法确认旧版当前状态（未执行回滚，需用户自行核实）。</summary>
+    FailedOldStateUnknown,
+    /// <summary>新包没装上，旧版已丢失或损坏，且已把旧版重新装回并核实。</summary>
+    FailedRolledBack,
+    /// <summary>新包没装上，旧版已丢失或损坏，且回滚未成功，需要用户手动重装。</summary>
+    FailedRollbackFailed
+}
+
+/// <summary>一次覆盖安装的结果：最终状态、安装前记录的旧版、失败原因（来自 Add-AppxPackage 的输出）。</summary>
+internal sealed record BedrockInstallResult(BedrockInstallOutcome Outcome, BedrockInstallation? Previous, string Error);
 
 /// <summary>
 ///     基岩版（Windows 版）的检测与启动。<br/>
@@ -678,105 +697,272 @@ internal static class ModBedrock
     // ── 安装（含回滚保护）──
 
     /// <summary>
-    ///     安装一个已下载的包，并带**回滚保护**。<br/>
+    ///     覆盖安装一个已下载的包（替换当前官方版），并如实回报结果。<br/>
     ///     分支说明：<br/>
     ///     · 基岩版是覆盖式安装 —— 装新版本会替换掉当前已装的版本。<br/>
-    ///     · 回滚策略：安装前先记下当前已装版本；若新包安装失败，
-    ///       尝试把**上一版本**重新装回去，避免把玩家的基岩版搞坏。<br/>
-    ///     · 用 PowerShell 的 <c>Add-AppxPackage</c>，与项目里已有的依赖检查服务一致。
+    ///     · 安装前先记下商店正式版包（<c>Microsoft.MinecraftUWP</c>）当前版本；松散实例、预览版不是被替换对象。<br/>
+    ///     · 新包安装失败后**先重新查询核实旧版是否还在原位**：还在 → 没有动到它，
+    ///       不执行回滚，也不报「回滚失败」；只有确认旧版已不在原位时才回滚。<br/>
+    ///     · 回滚包按 AppxManifest 的 Identity（包名 + 版本）精确匹配，找不到或重装后未恢复则如实回报失败。<br/>
+    ///     · 用 PowerShell 的 <c>Add-AppxPackage</c>，与项目里已有的依赖检查服务一致。<br/>
+    ///     · 本方法只写日志、不弹 toast；由调用方按 <see cref="BedrockInstallResult.Outcome" /> 给出一条准确提示。
     /// </summary>
-    /// <param name="packagePath">已下载的 .msixvc / .appx 文件路径。</param>
-    /// <param name="targetVersion">目标版本（用于日志与回滚判断）。</param>
-    /// <returns>安装是否成功。</returns>
-    public static async Task<bool> InstallPackageAsync(string packagePath, string targetVersion)
+    /// <param name="packagePath">已下载的 UWP 安装包（.appx）路径。</param>
+    /// <param name="targetVersion">目标版本（用于日志）。</param>
+    public static async Task<BedrockInstallResult> InstallPackageAsync(string packagePath, string targetVersion)
     {
         if (!File.Exists(packagePath))
         {
-            ModBase.Log("[Bedrock] 安装失败：包文件不存在", ModBase.LogLevel.Hint);
-            return false;
+            const string missing = "包文件不存在";
+            ModBase.Log($"[Bedrock] 安装失败：{missing}（{packagePath}）", ModBase.LogLevel.Normal);
+            return new BedrockInstallResult(BedrockInstallOutcome.FailedOldKept, null, missing);
         }
 
-        // 记录安装前的版本，用于回滚
-        // 分支说明：GetInstalled() 返回列表，取第一个（基岩版同时只会装一个）
-        var previousList = GetInstalled();
-        var previous = previousList.FirstOrDefault();
+        // 记录安装前将被替换的官方包（商店正式版）
+        var (previousKnown, previous) = QueryOfficialPackage("Microsoft.MinecraftUWP");
+        if (!previousKnown)
+            ModBase.Log("[Bedrock] 安装前未能查询到当前正式版，将按未安装处理", ModBase.LogLevel.Developer);
         var previousDesc = previous is null ? "（未安装）" : $"{previous.DisplayName} {previous.Version}";
         ModBase.Log($"[Bedrock] 安装前当前版本：{previousDesc}；目标版本：{targetVersion}");
 
-        try
+        var attempt = await RunAddAppxPackageAsync(packagePath).ConfigureAwait(false);
+        if (attempt.Ok)
         {
-            var ok = await RunAddAppxPackageAsync(packagePath).ConfigureAwait(false);
-            if (ok)
-            {
-                ModBase.Log($"[Bedrock] 安装成功：{targetVersion}");
-                return true;
-            }
+            ModBase.Log($"[Bedrock] 安装成功：{targetVersion}");
+            return new BedrockInstallResult(BedrockInstallOutcome.Success, previous, "");
+        }
 
-            ModBase.Log($"[Bedrock] 新包安装失败，尝试回滚到 {previousDesc}", ModBase.LogLevel.Hint);
-            return await RollbackAsync(previous).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, $"[Bedrock] 安装 {targetVersion} 时异常，尝试回滚", ModBase.LogLevel.Hint);
-            return await RollbackAsync(previous).ConfigureAwait(false);
-        }
+        var reason = string.IsNullOrWhiteSpace(attempt.Error) ? $"退出码 {attempt.ExitCode}" : attempt.Error;
+        ModBase.Log($"[Bedrock] 新包安装失败（{reason}），正在核实旧版状态", ModBase.LogLevel.Normal);
+        return await RecoverAfterFailureAsync(previous, previousDesc, reason).ConfigureAwait(false);
     }
 
-    /// <summary>回滚：把指定的历史版本重新安装回去。</summary>
-    private static async Task<bool> RollbackAsync(BedrockInstallation? previous)
+    /// <summary>
+    ///     新包安装失败后的收尾：先核实旧版是否还在原位，确认被移除了才回滚。
+    /// </summary>
+    private static async Task<BedrockInstallResult> RecoverAfterFailureAsync(
+        BedrockInstallation? previous, string previousDesc, string reason)
     {
         if (previous is null)
         {
-            ModBase.Log("[Bedrock] 回滚：之前未安装任何版本，无需回滚", ModBase.LogLevel.Debug);
-            return false;
+            ModBase.Log("[Bedrock] 安装前没有已安装的正式版，无需回滚", ModBase.LogLevel.Normal);
+            return new BedrockInstallResult(BedrockInstallOutcome.FailedOldKept, null, reason);
         }
 
         try
         {
-            // 回滚需要该版本的包文件。若缓存里有就复用，否则提示用户。
-            var rollbackPath = FindCachedPackageForRollback(previous);
-            if (rollbackPath is null)
+            var stillInstalled = IsStillInstalled(previous);
+            if (stillInstalled == true)
             {
-                ModBase.Log($"[Bedrock] 回滚失败：找不到 {previous.Version} 的包文件，请手动重装", ModBase.LogLevel.Hint);
-                return false;
+                ModBase.Log($"[Bedrock] 已核实旧版 {previousDesc} 仍完好，未执行回滚", ModBase.LogLevel.Normal);
+                return new BedrockInstallResult(BedrockInstallOutcome.FailedOldKept, previous, reason);
             }
 
-            ModBase.Log($"[Bedrock] 回滚中：重装 {previous.DisplayName} {previous.Version}");
-            var ok = await RunAddAppxPackageAsync(rollbackPath).ConfigureAwait(false);
-            ModBase.Log(ok ? "[Bedrock] 回滚成功" : "[Bedrock] 回滚失败，请手动处理", ModBase.LogLevel.Hint);
-            return ok;
+            if (stillInstalled is null)
+            {
+                // 查询本身失败时不能断言旧版丢了，更不能贸然再执行一次安装
+                ModBase.Log($"[Bedrock] 无法确认旧版 {previousDesc} 的当前状态，未执行回滚；请重新打开启动器查看已安装版本", ModBase.LogLevel.Normal);
+                return new BedrockInstallResult(BedrockInstallOutcome.FailedOldStateUnknown, previous, reason);
+            }
+
+            ModBase.Log($"[Bedrock] 已确认旧版 {previousDesc} 不在原位，尝试回滚", ModBase.LogLevel.Normal);
+            var rolledBack = await RollbackAsync(previous).ConfigureAwait(false);
+            return new BedrockInstallResult(
+                rolledBack ? BedrockInstallOutcome.FailedRolledBack : BedrockInstallOutcome.FailedRollbackFailed,
+                previous, reason);
         }
         catch (Exception ex)
         {
-            ModBase.Log(ex, "[Bedrock] 回滚异常", ModBase.LogLevel.Hint);
+            ModBase.Log(ex, $"[Bedrock] 核实旧版状态时异常，尝试回滚到 {previousDesc}", ModBase.LogLevel.Normal);
+            var rolledBack = await RollbackAsync(previous).ConfigureAwait(false);
+            return new BedrockInstallResult(
+                rolledBack ? BedrockInstallOutcome.FailedRolledBack : BedrockInstallOutcome.FailedRollbackFailed,
+                previous, reason);
+        }
+    }
+
+    /// <summary>核实某个官方包当前是否仍是指定版本；查询本身失败时返回 null（状态未知）。</summary>
+    private static bool? IsStillInstalled(BedrockInstallation expected)
+    {
+        var (ok, current) = QueryOfficialPackage(expected.PackageName);
+        if (!ok) return null;
+        return current is not null &&
+               string.Equals(current.Version, expected.Version, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    ///     精确查询某个官方包当前安装的版本。<br/>
+    ///     分支说明：<c>Ok = false</c> 表示这次查询本身没成功，与「确认未安装（Ok = true, Package = null）」
+    ///     区分开，避免把一次失败的枚举误当成旧版丢失而触发无谓的回滚。
+    /// </summary>
+    private static (bool Ok, BedrockInstallation? Package) QueryOfficialPackage(string packageName)
+    {
+        try
+        {
+            var safeName = packageName.Replace("'", "''");
+            var command =
+                "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                $"$p = Get-AppxPackage -Name '{safeName}' | Select-Object -First 1 Name,Version,PackageFamilyName,InstallLocation,PackageFullName; " +
+                "if ($null -eq $p) { 'null' } else { $p | ConvertTo-Json -Compress }";
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -Command \"{command}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                StandardOutputEncoding = System.Text.Encoding.UTF8
+            };
+
+            using var process = new Process { StartInfo = psi };
+            process.Start();
+            var stdoutTask = process.StandardOutput.ReadToEndAsync();
+            var stderrTask = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(8000))
+            {
+                try { process.Kill(true); } catch { /* 已退出 */ }
+                ModBase.Log("[Bedrock] 查询已安装版本超时", ModBase.LogLevel.Developer);
+                return (false, null);
+            }
+
+            var json = stdoutTask.GetAwaiter().GetResult().Trim();
+            var err = stderrTask.GetAwaiter().GetResult().Trim();
+            if (process.ExitCode != 0 || string.IsNullOrEmpty(json))
+            {
+                ModBase.Log($"[Bedrock] 查询已安装版本失败（退出码 {process.ExitCode}）：{err}", ModBase.LogLevel.Developer);
+                return (false, null);
+            }
+
+            if (json == "null") return (true, null);
+
+            var item = JsonNode.Parse(json);
+            var name = item?["Name"]?.GetValue<string>() ?? "";
+            if (string.IsNullOrEmpty(name)) return (false, null);
+            return (true, new BedrockInstallation
+            {
+                PackageName = name,
+                Version = item?["Version"]?.GetValue<string>() ?? "",
+                FamilyName = item?["PackageFamilyName"]?.GetValue<string>() ?? "",
+                AppId = "Game",
+                InstallLocation = item?["InstallLocation"]?.GetValue<string>() ?? ""
+            });
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 查询已安装版本失败", ModBase.LogLevel.Developer);
+            return (false, null);
+        }
+    }
+
+    /// <summary>回滚：把旧版本从本地缓存重新安装回去，并在重装后再次核实版本确实恢复。</summary>
+    private static async Task<bool> RollbackAsync(BedrockInstallation previous)
+    {
+        try
+        {
+            // 回滚需要该版本**同包名、同版本**的安装包。缓存里有就复用，否则如实告知需要手动重装。
+            var rollbackPath = FindCachedPackageForRollback(previous);
+            if (rollbackPath is null)
+            {
+                ModBase.Log($"[Bedrock] 回滚失败：缓存中没有 {previous.PackageName} {previous.Version} 的安装包，请手动重装", ModBase.LogLevel.Normal);
+                return false;
+            }
+
+            ModBase.Log($"[Bedrock] 回滚中：从 {rollbackPath} 重装 {previous.DisplayName} {previous.Version}");
+            var attempt = await RunAddAppxPackageAsync(rollbackPath).ConfigureAwait(false);
+            if (!attempt.Ok)
+            {
+                ModBase.Log($"[Bedrock] 回滚失败：{attempt.Error}，请手动重装", ModBase.LogLevel.Normal);
+                return false;
+            }
+
+            var verified = IsStillInstalled(previous);
+            if (verified == true)
+            {
+                ModBase.Log($"[Bedrock] 回滚成功：已重新安装并核实 {previous.DisplayName} {previous.Version}", ModBase.LogLevel.Normal);
+                return true;
+            }
+
+            ModBase.Log("[Bedrock] 回滚命令已执行，但未能核实旧版已恢复，请手动检查", ModBase.LogLevel.Normal);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 回滚异常，请手动重装", ModBase.LogLevel.Normal);
             return false;
         }
     }
 
-    /// <summary>在缓存目录里找可用于回滚的包文件。</summary>
+    /// <summary>
+    ///     在缓存目录里找可用于回滚的包文件。<br/>
+    ///     分支说明：不能按文件名匹配 —— 缓存文件名是展示用的三段式版本号（如 <c>1.21.50.7</c>），
+    ///     而系统安装后的版本是四段式（<c>1.21.5007.0</c>），且目录里还混有 <c>.tmp</c> 半成品与 GDK 容器。
+    ///     这里只认 <c>bedrock-UWP-*.appx</c>，并读取包内 AppxManifest.xml 的 Identity，
+    ///     与旧版的包名和版本号做精确比对。
+    /// </summary>
     private static string? FindCachedPackageForRollback(BedrockInstallation previous)
     {
         try
         {
             if (!Directory.Exists(PackageCacheDir)) return null;
-            // 匹配缓存文件名里含该版本号的文件
-            foreach (var f in Directory.GetFiles(PackageCacheDir))
+            foreach (var f in Directory.GetFiles(PackageCacheDir, "bedrock-UWP-*.appx"))
             {
-                if (f.Contains(previous.Version, StringComparison.OrdinalIgnoreCase))
+                if (!f.EndsWith(".appx", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!TryReadPackageIdentity(f, out var name, out var version)) continue;
+                if (string.Equals(name, previous.PackageName, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(version, previous.Version, StringComparison.OrdinalIgnoreCase))
                     return f;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            ModBase.Log(ex, "[Bedrock] 查找回滚缓存包失败", ModBase.LogLevel.Developer);
         }
         return null;
     }
 
-    /// <summary>调用 PowerShell 执行 Add-AppxPackage。</summary>
-    private static async Task<bool> RunAddAppxPackageAsync(string packagePath)
+    /// <summary>读取 .appx 内 AppxManifest.xml 的 Identity/@Name 与 @Version；不是有效包时返回 false。</summary>
+    private static bool TryReadPackageIdentity(string appxPath, out string name, out string version)
+    {
+        name = "";
+        version = "";
+        try
+        {
+            using var zip = ZipFile.OpenRead(appxPath);
+            var entry = zip.GetEntry("AppxManifest.xml");
+            if (entry is null) return false;
+            using var stream = entry.Open();
+            var doc = new System.Xml.XmlDocument { XmlResolver = null };
+            var settings = new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null };
+            using (var reader = System.Xml.XmlReader.Create(stream, settings))
+                doc.Load(reader);
+            // AppxManifest 的根元素带默认命名空间，XPath 用 local-name() 匹配，避免命名空间前缀问题
+            var identity = doc.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Identity']") as System.Xml.XmlElement;
+            name = identity?.GetAttribute("Name") ?? "";
+            version = identity?.GetAttribute("Version") ?? "";
+            return !string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(version);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, $"[Bedrock] 读取安装包标识失败：{Path.GetFileName(appxPath)}", ModBase.LogLevel.Developer);
+            return false;
+        }
+    }
+
+    /// <summary>调用 PowerShell 执行 Add-AppxPackage，返回是否成功、退出码与错误摘要。</summary>
+    private static async Task<(bool Ok, int ExitCode, string Error)> RunAddAppxPackageAsync(string packagePath)
     {
         var escaped = packagePath.Replace("'", "''");
-        var cmd = $"Add-AppxPackage -Path '{escaped}' -Force";
+        // 分支说明：Add-AppxPackage 没有通用的 -Force 开关，写 -Force 会因参数名二义而必然绑定失败。
+        // · -ForceUpdateFromAnyVersion：允许安装版本号低于当前的包（降级 / 回滚必需）；
+        // · -ForceApplicationShutdown：安装前关闭正在运行的基岩版，否则文件被占用会部署失败。
+        // 仅保留这两个语义明确的开关，不盲目加 -ForceTargetApplicationShutdown 之外的其它参数。
+        // 开头统一控制台编码为 UTF-8，与下面的 StandardOutputEncoding / StandardErrorEncoding 对应，避免错误文本乱码
+        var cmd =
+            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ErrorActionPreference = 'Stop'; " +
+            $"try {{ Add-AppxPackage -Path '{escaped}' -ForceUpdateFromAnyVersion -ForceApplicationShutdown }} " +
+            "catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }";
 
         var psi = new ProcessStartInfo
         {
@@ -786,23 +972,60 @@ internal static class ModBedrock
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true,
-            StandardOutputEncoding = System.Text.Encoding.UTF8
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8
         };
 
-        using var process = new Process { StartInfo = psi };
-        process.Start();
-        var stdout = await process.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
-        var stderr = await process.StandardError.ReadToEndAsync().ConfigureAwait(false);
-        await process.WaitForExitAsync().ConfigureAwait(false);
-
-        if (process.ExitCode != 0)
+        try
         {
-            ModBase.Log($"[Bedrock] Add-AppxPackage 退出码 {process.ExitCode}：{stderr.Trim()}", ModBase.LogLevel.Debug);
-            return false;
+            using var process = new Process { StartInfo = psi };
+            process.Start();
+            var stdoutTask = process.StandardOutput.ReadToEndAsync();
+            var stderrTask = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync().ConfigureAwait(false);
+            var stdout = (await stdoutTask.ConfigureAwait(false)).Trim();
+            var stderr = (await stderrTask.ConfigureAwait(false)).Trim();
+
+            if (process.ExitCode != 0)
+            {
+                var error = SummarizeDeploymentError(stderr, stdout);
+                ModBase.Log($"[Bedrock] Add-AppxPackage 失败（退出码 {process.ExitCode}）：{(error.Length > 0 ? error : stderr)}", ModBase.LogLevel.Normal);
+                return (false, process.ExitCode, error);
+            }
+
+            ModBase.Log($"[Bedrock] Add-AppxPackage 成功{(stdout.Length > 0 ? "：" + stdout : "")}");
+            return (true, 0, "");
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 启动 Add-AppxPackage 时异常", ModBase.LogLevel.Normal);
+            return (false, -1, ex.Message);
+        }
+    }
+
+    /// <summary>把 PowerShell 的错误输出压成一行可读摘要（去掉 CLIXML 等噪声，保留关键错误信息）。</summary>
+    private static string SummarizeDeploymentError(string stderr, string stdout)
+    {
+        var raw = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
+        if (string.IsNullOrWhiteSpace(raw)) return "";
+        // 去掉 CLIXML 进度/错误流包装：优先取 <S S="Error"> 里的文本，否则去掉所有标签
+        string text;
+        if (raw.Contains("<Objs", StringComparison.OrdinalIgnoreCase))
+        {
+            var matches = System.Text.RegularExpressions.Regex.Matches(raw, "<S S=\"Error\">(.*?)</S>", System.Text.RegularExpressions.RegexOptions.Singleline);
+            text = matches.Count > 0
+                ? string.Join(" ", matches.Cast<System.Text.RegularExpressions.Match>().Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)))
+                : System.Text.RegularExpressions.Regex.Replace(raw, "<[^>]+>", " ");
+        }
+        else
+        {
+            text = raw;
         }
 
-        ModBase.Log($"[Bedrock] Add-AppxPackage 成功：{stdout.Trim()}");
-        return true;
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
+        // PowerShell 常把错误写成多行（错误信息 + 位置 + 类别），取第一行有意义的错误信息即可
+        const int maxLength = 240;
+        return text.Length <= maxLength ? text : text[..maxLength] + "…";
     }
 
     // ── 底层 HTTP 工具 ──

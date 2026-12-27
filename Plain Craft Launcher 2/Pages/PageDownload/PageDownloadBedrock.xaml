@@ -52,7 +52,7 @@
                             </Grid>
                         </local:MyCard>
 
-                        <!-- 选项二：替换当前官方版（覆盖安装，带回滚） -->
+                        <!-- 选项二：替换当前官方版（仅 UWP .appx；覆盖安装，失败时先核实旧版，确认丢失才从缓存回滚） -->
                         <local:MyCard Title="{DynamicResource Bedrock.Install.Replace}" Height="40" Margin="0,12,0,0"
                                       x:Name="CardReplace">
                             <Grid x:Name="PanReplaceInfo" Height="18" Margin="132,11,15,0" VerticalAlignment="Top">

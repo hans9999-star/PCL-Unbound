@@ -2209,6 +2209,7 @@
     <sys:String x:Key="Bedrock.Install.Coexist">Coexist as Instance</sys:String>
     <sys:String x:Key="Bedrock.Install.Replace">Replace Current Official Version</sys:String>
     <sys:String x:Key="Bedrock.Install.State.Selected">Selected</sys:String>
+    <sys:String x:Key="Bedrock.Install.State.ReplaceUnsupported">Not supported (UWP packages only)</sys:String>
     <sys:String x:Key="Bedrock.Install.Cached">Already cached, installing directly</sys:String>
     <sys:String x:Key="Bedrock.Install.Resolving">Resolving download link…</sys:String>
     <sys:String x:Key="Bedrock.Install.ResolveFailed">Could not resolve the download link for this version</sys:String>
@@ -2228,7 +2229,7 @@
     <sys:String x:Key="Bedrock.Repack.Ok">%s installed as a separate instance</sys:String>
     <sys:String x:Key="Bedrock.Repack.InstallFailed">Failed to install the separate instance</sys:String>
     <sys:String x:Key="Bedrock.Download.Loading">Loading Bedrock version list...</sys:String>
-    <sys:String x:Key="Bedrock.Download.InstallConfirm">Installing %s will overwrite the currently installed Bedrock Edition. A failed install will attempt a rollback. Continue?</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallConfirm">Installing %s will overwrite the currently installed Bedrock Edition. If installation fails, the launcher first checks whether the old version is still installed and only tries to roll back from the local cache if it is actually gone. Continue?</sys:String>
     <sys:String x:Key="Bedrock.Download.DownloadTip">Download the installer package for this version</sys:String>
     <sys:String x:Key="Bedrock.Download.InstallTip">Download first, then click to install (overwrites current Bedrock Edition)</sys:String>
     <sys:String x:Key="Bedrock.Kind.Uwp">UWP</sys:String>
@@ -2248,7 +2249,11 @@
     <sys:String x:Key="Bedrock.Download.Installing">Installing</sys:String>
     <sys:String x:Key="Bedrock.Download.InstallOk">Install succeeded</sys:String>
     <sys:String x:Key="Bedrock.Download.InstallOkHint">%s installed successfully</sys:String>
-    <sys:String x:Key="Bedrock.Download.InstallFail">Install failed, rollback attempted</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFail">Install failed</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailOldKept">%s failed; current version unaffected</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailStateUnknown">Install failed; version state unknown, reopen the launcher to check</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailRolledBack">%s failed; rolled back to the previous version</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailRollbackFailed">Install and rollback failed; reinstall Bedrock manually</sys:String>
     <sys:String x:Key="Bedrock.Download.Desc">You can import a .msix / .appx package to install a specific version. This replaces the currently installed one.</sys:String>
     <sys:String x:Key="Bedrock.Download.Import">Import package</sys:String>
     <sys:String x:Key="Bedrock.Download.NotReady">This feature is still in development, please install manually for now</sys:String>

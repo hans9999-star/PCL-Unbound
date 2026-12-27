@@ -2256,6 +2256,7 @@
     <sys:String x:Key="Bedrock.Install.Coexist">实例共存</sys:String>
     <sys:String x:Key="Bedrock.Install.Replace">替换当前官方版</sys:String>
     <sys:String x:Key="Bedrock.Install.State.Selected">已选择</sys:String>
+    <sys:String x:Key="Bedrock.Install.State.ReplaceUnsupported">暂不支持（仅支持 UWP 安装包）</sys:String>
     <sys:String x:Key="Bedrock.Install.Cached">已缓存，直接安装</sys:String>
     <sys:String x:Key="Bedrock.Install.Resolving">正在解析下载链接……</sys:String>
     <sys:String x:Key="Bedrock.Install.ResolveFailed">无法解析该版本的下载链接</sys:String>
@@ -2275,7 +2276,7 @@
     <sys:String x:Key="Bedrock.Repack.Ok">%s 已安装为独立实例</sys:String>
     <sys:String x:Key="Bedrock.Repack.InstallFailed">独立实例安装失败</sys:String>
     <sys:String x:Key="Bedrock.Download.Loading">正在获取基岩版版本列表…</sys:String>
-    <sys:String x:Key="Bedrock.Download.InstallConfirm">安装 %s 会覆盖当前已装的基岩版。安装失败会自动尝试回滚。继续？</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallConfirm">安装 %s 会覆盖当前已装的基岩版。安装失败时会先核实旧版是否仍在，只有确认旧版丢失才尝试用本地缓存回滚。继续？</sys:String>
     <sys:String x:Key="Bedrock.Download.DownloadTip">下载该版本的安装包</sys:String>
     <sys:String x:Key="Bedrock.Download.InstallTip">先下载，再点此安装（覆盖当前基岩版）</sys:String>
     <sys:String x:Key="Bedrock.Kind.Uwp">UWP</sys:String>
@@ -2295,7 +2296,11 @@
     <sys:String x:Key="Bedrock.Download.Installing">正在安装</sys:String>
     <sys:String x:Key="Bedrock.Download.InstallOk">安装成功</sys:String>
     <sys:String x:Key="Bedrock.Download.InstallOkHint">%s 安装成功</sys:String>
-    <sys:String x:Key="Bedrock.Download.InstallFail">安装失败，已尝试回滚</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFail">安装失败</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailOldKept">%s 安装失败，当前版本未受影响</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailStateUnknown">安装失败，未能确认当前版本状态，请重开启动器查看</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailRolledBack">%s 安装失败，已回滚到原版本</sys:String>
+    <sys:String x:Key="Bedrock.Download.InstallFailRollbackFailed">安装失败且回滚未成功，请手动重装基岩版</sys:String>
     <sys:String x:Key="Bedrock.Download.Desc">可以导入 .msix / .appx 安装包来安装指定版本。注意这会替换掉当前已装的版本。</sys:String>
     <sys:String x:Key="Bedrock.Download.Import">导入安装包</sys:String>
     <sys:String x:Key="Bedrock.Download.NotReady">该功能还在开发中，暂时请手动安装</sys:String>

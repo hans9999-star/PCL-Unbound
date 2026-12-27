@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using PCL.Core.App.Localization;
+using PCL.Core.UI;
 
 namespace PCL;
 
@@ -16,8 +17,9 @@ namespace PCL;
 ///       底部「开始下载」按钮。<br/>
 ///     · 选项由 Java 的加载器列表换成两个**互斥单选**：<br/>
 ///       <b>实例共存</b>（解包 + 松散注册为独立实例，仅 UWP .appx 可用，与官方版并存）；<br/>
-///       <b>替换当前官方版</b>（覆盖安装，带回滚保护）。<br/>
-///     · GDK 版是 <c>.msixvc</c> 加密容器，无法解包，其「实例共存」卡片禁用。<br/>
+///       <b>替换当前官方版</b>（覆盖安装，仅 UWP .appx 可用；新包安装失败后先核实旧版是否仍在原位，
+///       只有确认旧版已不在时才从本地缓存回滚，并按核实后的真实结果提示）。<br/>
+///     · GDK 版是 <c>.msixvc</c> 加密容器，无法解包，其「实例共存」与「替换当前官方版」卡片均禁用。<br/>
 ///     · 点「开始下载」：先下载，下载完成后**自动按所选方式安装**。<br/>
 ///     · 材质包 / 模组（Addon）已拆到独立的左栏子分类（<see cref="PageDownloadBedrockPack" />）。
 /// </summary>
@@ -297,10 +299,14 @@ public partial class PageDownloadBedrock
             ? (Brush)Application.Current.TryFindResource("ColorBrush1")
             : (Brush)Application.Current.TryFindResource("ColorBrushGray4");
 
-        CardReplace.IsHitTestVisible = true;
+        // 替换当前官方版只支持 UWP .appx；GDK 的 .msixvc 是加密容器，暂不支持由启动器覆盖安装
+        var replaceAvailable = version.Kind == "UWP";
+        CardReplace.IsHitTestVisible = replaceAvailable;
         LabReplace.Text = _selectedMode == BedrockInstallMode.Replace
             ? Lang.Text("Bedrock.Install.State.Selected")
-            : Lang.Text("Download.Install.State.CanAdd");
+            : (replaceAvailable
+                ? Lang.Text("Download.Install.State.CanAdd")
+                : Lang.Text("Bedrock.Install.State.ReplaceUnsupported"));
         LabReplace.Foreground = _selectedMode == BedrockInstallMode.Replace
             ? (Brush)Application.Current.TryFindResource("ColorBrush1")
             : (Brush)Application.Current.TryFindResource("ColorBrushGray4");
@@ -316,10 +322,10 @@ public partial class PageDownloadBedrock
         RefreshOptionCards();
     }
 
-    /// <summary>点「替换当前官方版」卡片：选中后互斥。</summary>
+    /// <summary>点「替换当前官方版」卡片：仅 UWP 可用，选中后互斥。</summary>
     private void CardReplace_Click(object sender, MouseButtonEventArgs e)
     {
-        if (_selectedVersion is null) return;
+        if (_selectedVersion is null || _selectedVersion.Kind != "UWP") return;
         _selectedMode = BedrockInstallMode.Replace;
         RefreshOptionCards();
     }
@@ -372,8 +378,8 @@ public partial class PageDownloadBedrock
         }
         catch (Exception ex)
         {
-            ModBase.Log(ex, "[Bedrock] 开始下载失败", ModBase.LogLevel.Hint);
-            HintService.Hint(Lang.Text("Bedrock.Download.Failed"));
+            ModBase.Log(ex, "[Bedrock] 开始下载失败", ModBase.LogLevel.Normal);
+            HintService.Hint(Lang.Text("Bedrock.Download.Failed"), HintType.Error);
             BtnStart.IsEnabled = _selectedMode is not null;
         }
     }
@@ -389,29 +395,51 @@ public partial class PageDownloadBedrock
                 var instanceDir = await ModBedrockLoose.ExtractInstanceAsync(version.CachePath, version.Version);
                 if (instanceDir is null)
                 {
-                    HintService.Hint(Lang.Text("Bedrock.Loose.ExtractFailed"));
+                    HintService.Hint(Lang.Text("Bedrock.Loose.ExtractFailed"), HintType.Error);
                     return;
                 }
 
                 HintService.Hint(Lang.Text("Bedrock.Loose.Registering"));
                 var ok = await ModBedrockLoose.RegisterAsync(instanceDir);
+                // 注意：这些文案用的是 %s 占位符，Lang.Text(key) 不会替换它，必须手动替换
                 HintService.Hint(ok
-                    ? Lang.Text("Bedrock.Loose.Ok", version.Version)
-                    : Lang.Text("Bedrock.Loose.RegisterFailed"));
+                    ? Lang.Text("Bedrock.Loose.Ok").Replace("%s", version.Version)
+                    : Lang.Text("Bedrock.Loose.RegisterFailed"), ok ? HintType.Success : HintType.Error);
             }
             else
             {
                 HintService.Hint(Lang.Text("Bedrock.Download.Installing"));
-                var ok = await ModBedrock.InstallPackageAsync(version.CachePath, version.Version);
-                HintService.Hint(ok
-                    ? Lang.Text("Bedrock.Download.InstallOkHint", version.Version)
-                    : Lang.Text("Bedrock.Download.InstallFail"));
+                // 覆盖安装只负责执行与核实，这里按核实后的真实结果给出**一条**准确提示；
+                // 具体失败原因（Add-AppxPackage 的输出）已由底层写入日志，不塞进单行 toast。
+                var result = await ModBedrock.InstallPackageAsync(version.CachePath, version.Version);
+                switch (result.Outcome)
+                {
+                    case BedrockInstallOutcome.Success:
+                        HintService.Hint(Lang.Text("Bedrock.Download.InstallOkHint").Replace("%s", version.Version), HintType.Success);
+                        break;
+                    case BedrockInstallOutcome.FailedOldKept when result.Previous is not null:
+                        HintService.Hint(Lang.Text("Bedrock.Download.InstallFailOldKept").Replace("%s", version.Version), HintType.Error);
+                        break;
+                    case BedrockInstallOutcome.FailedOldKept:
+                        HintService.Hint(Lang.Text("Bedrock.Download.InstallFail"), HintType.Error);
+                        break;
+                    case BedrockInstallOutcome.FailedOldStateUnknown:
+                        HintService.Hint(Lang.Text("Bedrock.Download.InstallFailStateUnknown"), HintType.Error);
+                        break;
+                    case BedrockInstallOutcome.FailedRolledBack:
+                        HintService.Hint(Lang.Text("Bedrock.Download.InstallFailRolledBack").Replace("%s", version.Version), HintType.Warning);
+                        break;
+                    case BedrockInstallOutcome.FailedRollbackFailed:
+                        HintService.Hint(Lang.Text("Bedrock.Download.InstallFailRollbackFailed"), HintType.Error);
+                        break;
+                }
             }
         }
         catch (Exception ex)
         {
-            ModBase.Log(ex, "[Bedrock] 安装失败", ModBase.LogLevel.Hint);
-            HintService.Hint(Lang.Text("Bedrock.Download.InstallFail"));
+            // 底层日志用 Normal，避免 ModBase 自动弹 Error 后再叠一条通用失败提示
+            ModBase.Log(ex, "[Bedrock] 安装失败", ModBase.LogLevel.Normal);
+            HintService.Hint(Lang.Text("Bedrock.Download.InstallFail"), HintType.Error);
         }
     }
 

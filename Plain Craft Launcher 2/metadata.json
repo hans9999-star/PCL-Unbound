@@ -1,10 +1,10 @@
 {
   "name": "Plain Craft Launcher Unbound Edition",
   "version": {
-    "base": "1.2.0",
+    "base": "1.2.1",
     "upstream": "2.12.1",
     "suffix": "",
-    "code": 120
+    "code": 121
   },
   "licenses": [
     {
