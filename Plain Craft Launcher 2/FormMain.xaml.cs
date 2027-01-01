@@ -347,7 +347,7 @@ public partial class FormMain
             Config.Launch.GameWindowMode = GameWindowSizeMode.Default;
 
         // 更新后展示社区版提示
-        // 分支说明：原版在此处弹出「PCL CE 版本说明」，提示主题受限、百宝箱缺失「千万别点」，
+        // 分支说明：原版在此处弹出「PCL Unbound 版本说明」，提示主题受限、百宝箱缺失「千万别点」，
         // 并要求用户改用官方版。本分支已移除这些限制，该提示不再展示。
         // UpdateManager.ShowCEAnnounce();
         // 输出更新日志

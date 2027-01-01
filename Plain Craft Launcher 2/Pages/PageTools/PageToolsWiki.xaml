@@ -64,7 +64,6 @@
                                Text="{DynamicResource Tools.Wiki.Empty.Description}" />
                     <local:MyLoading x:Name="Load" Margin="0,16,0,0"
                                      HorizontalAlignment="Center"
-                                     Text="{DynamicResource Tools.Wiki.Searching}"
                                      Visibility="Collapsed" />
                 </StackPanel>
 

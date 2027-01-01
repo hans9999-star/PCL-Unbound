@@ -82,7 +82,7 @@
                     <Grid>
                         <StackPanel Margin="0,13,15,0" Orientation="Horizontal" VerticalAlignment="Top"
                                     HorizontalAlignment="Right" Height="28">
-                            <local:MyIconTextButton x:Name="BtnSort" Text="{DynamicResource Instance.Saves.SortBy}"
+                            <local:MyIconTextButton x:Name="BtnSort"
                                                     SvgIcon="lucide/arrow-up-down" />
                         </StackPanel>
                     </Grid>

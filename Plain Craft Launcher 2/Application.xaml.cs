@@ -103,7 +103,7 @@ public partial class Application
             // 删除旧日志
             for (var i = 1; i <= 5; i++)
             {
-                var oldLogFile = $@"{ModBase.exePath}PCL\Log-CE{i}.log";
+                var oldLogFile = $@"{ModBase.exePath}PCL\Log-Unbound{i}.log";
                 if (File.Exists(oldLogFile))
                     File.Delete(oldLogFile);
             }

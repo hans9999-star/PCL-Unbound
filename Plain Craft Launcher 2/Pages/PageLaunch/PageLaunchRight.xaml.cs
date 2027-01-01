@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using PCL.Core.App;
 using PCL.Core.Logging;
@@ -27,6 +28,7 @@ public partial class PageLaunchRight : IRefreshable
         Loaded += (_, _) => Init();
         Loaded += (_, _) => Refresh();
         Unloaded += (_, _) => _DisposeHomepageLiveWatcher();
+        PanModeSwitch.SizeChanged += (_, _) => SyncModeIndicator(false);
     }
 
     private void Init()
@@ -35,12 +37,14 @@ public partial class PageLaunchRight : IRefreshable
         PanScroll = PanBack; // 不知道为啥不能在 XAML 设置
         PanLog.Visibility = ModBase.modeDebug ? Visibility.Visible : Visibility.Collapsed;
         // 社区版提示
-        // 分支说明：原版的「PCL CE 说明卡片」需要一个彩蛋密码才能永久关闭，
+        // 分支说明：原版的「PCL Unbound 说明卡片」需要一个彩蛋密码才能永久关闭，
         // 并且内容在强调社区版功能缺失。本分支已移除这些限制，卡片不再出现。
         PanHint.Visibility = Visibility.Collapsed;
         LabHint1.Text = Lang.Text("Launch.Right.CommunityHint.Message");
         LabHint2.Text = Lang.Text("Launch.Right.CommunityHint.HidePrompt");
         _EnsureHomepageLiveWatcher();
+        // 初始同步胶囊指示块到 Java 版（不播动画，避免首屏闪动）
+        SyncModeIndicator(false);
     }
 
     // 暂时关闭快照版提示
@@ -67,27 +71,83 @@ public partial class PageLaunchRight : IRefreshable
     ///     切换 Java 版 / 基岩版模式。<br/>
     ///     分支说明：启动页两种模式共用同一套布局 —— 右侧内容切换、左侧账号/启动/实例选择
     ///     由 <see cref="PageLaunchLeft.SetBedrockMode" /> 适配。
+    ///     胶囊用滑动指示块动画切换，右侧内容用淡入过渡，避免瞬间跳变。
     /// </summary>
     public void SetBedrockMode(bool bedrock)
     {
         if (_isBedrockMode == bedrock) return;
         _isBedrockMode = bedrock;
 
-        var highlight = TryFindResource("ColorBrush3") as Brush;
-        BdModeJava.Background = bedrock ? Brushes.Transparent : highlight;
-        BdModeBedrock.Background = bedrock ? highlight : Brushes.Transparent;
+        SyncModeIndicator(true);
 
-        PanBack.Visibility = bedrock ? Visibility.Collapsed : Visibility.Visible;
-        PanBedrockBack.Visibility = bedrock ? Visibility.Visible : Visibility.Collapsed;
+        // 切换内容面板：旧面板收起，新面板淡入
+        var oldPanel = bedrock ? PanBack : PanBedrockBack;
+        var newPanel = bedrock ? PanBedrockBack : PanBack;
+        oldPanel.Visibility = Visibility.Collapsed;
+        newPanel.BeginAnimation(UIElement.OpacityProperty, null);
+        newPanel.Opacity = 0d;
+        newPanel.Visibility = Visibility.Visible;
+        newPanel.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(1d, TimeSpan.FromMilliseconds(200))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
 
         // 滚动条跟随当前内容
-        PanScroll = bedrock ? PanBedrockBack : PanBack;
+        PanScroll = newPanel;
 
         if (bedrock)
             _ = BuildBedrockContentAsync();
 
         // 通知左侧适配
         ModMain.frmLaunchLeft?.SetBedrockMode(bedrock);
+    }
+
+    /// <summary>胶囊滑动指示块是否已就绪（避免首次对齐时误播动画）。</summary>
+    private bool _modeIndicatorReady;
+
+    /// <summary>
+    ///     同步胶囊滑动指示块到当前模式。<br/>
+    ///     分支说明：指示块宽度取目标按钮的实际宽度，位置取其在容器中的左边距，
+    ///     切换时同时动画宽度与 X；首屏或容器尺寸变化时直接对齐，避免闪动。
+    /// </summary>
+    private void SyncModeIndicator(bool animate)
+    {
+        if (PanModeHost is null || BdModeJava is null || BdModeBedrock is null) return;
+
+        var target = _isBedrockMode ? BdModeBedrock : BdModeJava;
+        var width = target.ActualWidth;
+        if (width <= 0) return;
+        // TranslatePoint 在目标尚未接入布局树时会抛异常，这里兜底为 0。
+        double left;
+        try
+        {
+            left = target.TranslatePoint(new Point(0, 0), PanModeHost).X;
+        }
+        catch
+        {
+            left = 0d;
+        }
+        if (left < 0) left = 0;
+
+        if (!animate || !_modeIndicatorReady)
+        {
+            BdModeIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+            TfModeIndicator.BeginAnimation(TranslateTransform.XProperty, null);
+            BdModeIndicator.Width = width;
+            TfModeIndicator.X = left;
+            BdModeIndicator.Opacity = 1d;
+            _modeIndicatorReady = true;
+            return;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = TimeSpan.FromMilliseconds(260);
+        BdModeIndicator.BeginAnimation(FrameworkElement.WidthProperty,
+            new DoubleAnimation(width, duration) { EasingFunction = ease });
+        TfModeIndicator.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(left, duration) { EasingFunction = ease });
+        _modeIndicatorReady = true;
     }
 
     /// <summary>
@@ -279,7 +339,7 @@ public partial class PageLaunchRight : IRefreshable
                     break;
                 
                 case 14:
-                    LogWrapper.Info("[Page] 主页预设：PCL CE 公告栏");
+                    LogWrapper.Info("[Page] 主页预设：PCL Unbound 公告栏");
                     url = "https://s3.pysio.online/pcl2-ce/apiv2/pages/announce.xaml";
                     content = LoadFromNetwork(url);
                     break;

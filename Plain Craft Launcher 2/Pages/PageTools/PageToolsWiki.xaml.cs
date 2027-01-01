@@ -293,7 +293,8 @@ public partial class PageToolsWiki
 
         PanItems.Children.Clear();
         LabCount.Text = "";
-        ShowStatus(Lang.Text("Tools.Wiki.Empty.Title"), Lang.Text("Tools.Wiki.SearchingShort"), loading: true);
+        ShowStatus(Lang.Text("Tools.Wiki.Empty.Title"), Lang.Text("Tools.Wiki.SearchingShort"),
+            loading: true, Lang.Text("Tools.Wiki.Searching", keyword));
 
         try
         {
@@ -325,12 +326,21 @@ public partial class PageToolsWiki
         }
     }
 
-    private void ShowStatus(string title, string description, bool loading = false)
+    /// <summary>
+    ///     显示状态区。<br/>
+    ///     分支说明：加载中只保留加载提示（文本为带关键词的“正在搜索「x」…”），
+    ///     不显示“还没有搜索”标题与说明，避免同屏出现两条状态。
+    /// </summary>
+    private void ShowStatus(string title, string description, bool loading = false, string? loadingText = null)
     {
         PanStatus.Visibility = Visibility.Visible;
+        LabStatusTitle.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
+        LabStatusDesc.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
         LabStatusTitle.Text = title;
         LabStatusDesc.Text = description;
         Load.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+        if (loading)
+            Load.Text = loadingText ?? Lang.Text("Tools.Wiki.SearchingShort");
         PanResultScroll.Visibility = Visibility.Collapsed;
         BtnSearch.IsEnabled = !loading;
     }
