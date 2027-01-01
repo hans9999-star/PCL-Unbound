@@ -730,7 +730,7 @@ public partial class PageToolsTest
                         main.RenderTransform = new ScaleTransform();
                         ModAnimation.AniStart(
                             ModAnimation.AaScaleTransform(main, -0.85d, 5000, 0,
-                                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                                new ModAnimation.AniEaseOutCubic()),
                             "Don't Click Scale");
                         ModAnimation.AniStop("Don't Click Rotate");
                         break;

@@ -912,11 +912,11 @@ public partial class PageInstanceCompResource : IRefreshable
                         {
                             ModAnimation.AaOpacity(CardSelect, 1d - CardSelect.Opacity, 60),
                             ModAnimation.AaTranslateY(CardSelect, -27 - TransSelect.Y, 120,
-                                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                                ease: new ModAnimation.AniEaseOutCubic()),
                             ModAnimation.AaTranslateY(CardSelect, 3d, 150, 120,
-                                new ModAnimation.AniEaseInoutFluent(ModAnimation.AniEasePower.Weak)),
+                                new ModAnimation.AniEaseInOutCubic()),
                             ModAnimation.AaTranslateY(CardSelect, -1, 90, 270,
-                                new ModAnimation.AniEaseInoutFluent(ModAnimation.AniEasePower.Weak))
+                                new ModAnimation.AniEaseInOutCubic())
                         }, "Mod Sidebar");
                 }
                 else
@@ -931,7 +931,7 @@ public partial class PageInstanceCompResource : IRefreshable
                         {
                             ModAnimation.AaOpacity(CardSelect, -CardSelect.Opacity, 90),
                             ModAnimation.AaTranslateY(CardSelect, -10 - TransSelect.Y, 90,
-                                ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
+                                ease: new ModAnimation.AniEaseInCubic()),
                             ModAnimation.AaCode(() => CardSelect.Visibility = Visibility.Collapsed, after: true)
                         }, "Mod Sidebar");
                 }

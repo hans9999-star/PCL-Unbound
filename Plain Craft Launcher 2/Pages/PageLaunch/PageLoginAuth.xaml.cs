@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using PCL.Core.App;
 using PCL.Core.App.Localization;
@@ -250,7 +250,7 @@ public partial class PageLoginAuth
                 ? 0.3d
                 : 1d;
             animations.Add(ModAnimation.AaOpacity(element, targetOpacity, 130, 20,
-                new ModAnimation.AniEaseInFluent()));
+                new ModAnimation.AniEaseInCubic()));
         }
 
         ModAnimation.AniStart(animations, "Profile Authentication Mode");

@@ -154,7 +154,7 @@ public partial class MyExtraTextButton
                             ModAnimation.AaOpacity(this, 1d - Opacity, 80, 50),
                             ModAnimation.AaScaleTransform(this, 0.15d - ((ScaleTransform)RenderTransform).ScaleX, 400,
                                 50, new ModAnimation.AniEaseOutBack()),
-                            ModAnimation.AaScaleTransform(this, 0.85d, 160, 50, new ModAnimation.AniEaseOutFluent())
+                            ModAnimation.AaScaleTransform(this, 0.85d, 160, 50, new ModAnimation.AniEaseOutCubic())
                         }, "MyExtraTextButton MainScale " + Uuid);
                 }
                 else
@@ -165,7 +165,7 @@ public partial class MyExtraTextButton
                         {
                             ModAnimation.AaOpacity(this, -Opacity, 50, 50),
                             ModAnimation.AaScaleTransform(this, -((ScaleTransform)RenderTransform).ScaleX, 100,
-                                ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak))
+                                ease: new ModAnimation.AniEaseInCubic())
                         }, "MyExtraTextButton MainScale " + Uuid);
                 }
 
@@ -183,9 +183,9 @@ public partial class MyExtraTextButton
             new[]
             {
                 ModAnimation.AaScaleTransform(PanScale, targetScale - ((ScaleTransform)PanScale.RenderTransform).ScaleX,
-                    800, ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)),
+                    800, ease: new ModAnimation.AniEaseOutCubic()),
                 ModAnimation.AaScaleTransform(PanScale, reboundScale, reboundDuration,
-                    ease: new ModAnimation.AniEaseOutFluent())
+                    ease: new ModAnimation.AniEaseOutCubic())
             }, "MyExtraTextButton Scale " + Uuid);
     }
 
@@ -239,7 +239,7 @@ public partial class MyExtraTextButton
             new[]
             {
                 ModAnimation.AaScaleTransform(PanScale, 1d - ((ScaleTransform)PanScale.RenderTransform).ScaleX, 500,
-                    ease: new ModAnimation.AniEaseOutFluent())
+                    ease: new ModAnimation.AniEaseOutCubic())
             }, "MyExtraTextButton Scale " + Uuid);
         RefreshColor(); // 直接刷新颜色以判断是否已触发 MouseLeave
     }

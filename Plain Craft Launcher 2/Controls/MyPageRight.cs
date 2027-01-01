@@ -577,12 +577,11 @@ public class MyPageRight : AdornerDecorator
                 else
                 {
                     Control.Opacity = 0d;
-                    Control.RenderTransform = new TranslateTransform(0d, -16);
-                    aniList.Add(ModAnimation.AaOpacity(Control, 1d, 100, delay,
-                        new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)));
-                    aniList.Add(ModAnimation.AaTranslateY(Control, 5d, 250, delay,
-                        new ModAnimation.AniEaseOutFluent()));
-                    aniList.Add(ModAnimation.AaTranslateY(Control, 11d, 350, delay, new ModAnimation.AniEaseOutBack()));
+                    Control.RenderTransform = new TranslateTransform(0d, -14);
+                    aniList.Add(ModAnimation.AaOpacity(Control, 1d, 180, delay,
+                        new ModAnimation.AniEaseOutCubic()));
+                    aniList.Add(ModAnimation.AaTranslateY(Control, 14d, 220, delay,
+                        new ModAnimation.AniEaseOutCubic()));
                     delay += 25;
                 }
         }
@@ -593,8 +592,8 @@ public class MyPageRight : AdornerDecorator
         {
             if (scroll.RenderTransform is not TranslateTransform)
                 scroll.RenderTransform = new TranslateTransform(10d, 0d);
-            aniList.Add(ModAnimation.AaTranslateX(scroll, -((TranslateTransform)scroll.RenderTransform).X, 350, 0,
-                new ModAnimation.AniEaseOutFluent()));
+            aniList.Add(ModAnimation.AaTranslateX(scroll, -((TranslateTransform)scroll.RenderTransform).X, 300, 0,
+                new ModAnimation.AniEaseOutCubic()));
         }
 
         // 结束
@@ -617,9 +616,11 @@ public class MyPageRight : AdornerDecorator
             else
             {
                 Control.IsHitTestVisible = false;
-                aniList.Add(ModAnimation.AaOpacity(Control, -1, 70, delay));
-                aniList.Add(ModAnimation.AaTranslateY(Control, -6, 70, delay));
-                delay += 15;
+                aniList.Add(ModAnimation.AaOpacity(Control, -1, 130, delay,
+                    new ModAnimation.AniEaseInCubic()));
+                aniList.Add(ModAnimation.AaTranslateY(Control, -8, 130, delay,
+                    new ModAnimation.AniEaseInCubic()));
+                delay += 18;
             }
 
         // 滚动条动画
@@ -628,8 +629,8 @@ public class MyPageRight : AdornerDecorator
         {
             if (scroll.RenderTransform is not TranslateTransform)
                 scroll.RenderTransform = new TranslateTransform();
-            aniList.Add(ModAnimation.AaTranslateX(scroll, 10d - ((TranslateTransform)scroll.RenderTransform).X, 90, 0,
-                new ModAnimation.AniEaseInFluent()));
+            aniList.Add(ModAnimation.AaTranslateX(scroll, 10d - ((TranslateTransform)scroll.RenderTransform).X, 120, 0,
+                new ModAnimation.AniEaseInCubic()));
         }
 
         // 结束

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Text;
 using System.Windows;
@@ -439,6 +439,17 @@ public static partial class ModAnimation
     public static double aniSpeed = 1d;
 
     /// <summary>
+    ///     默认缓动。现代界面统一使用平滑结束（三次方），
+    ///     入场、到位、位移等默认观感都更顺滑；需要线性或弹性时可显式传参覆盖。
+    /// </summary>
+    public static readonly AniEase DefaultEase = new AniEaseOutCubic();
+
+    /// <summary>
+    ///     用于进度条、旋转等需要匀速的场景的线性缓动。
+    /// </summary>
+    public static readonly AniEase LinearEase = new AniEaseLinear();
+
+    /// <summary>
     ///     动画组列表。
     /// </summary>
     public static ConcurrentDictionary<string, AniGroupEntry> aniGroups = new();
@@ -667,7 +678,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.X,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -694,7 +705,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.Y,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -721,7 +732,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.Width,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -748,7 +759,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.Height,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -775,7 +786,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.Opacity,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -802,7 +813,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.Value,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -829,7 +840,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.Radius,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -856,7 +867,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.BorderThickness,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -881,7 +892,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.StrokeThickness,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -906,7 +917,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.GridLengthWidth,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -934,7 +945,7 @@ public static partial class ModAnimation
         return new AniData
         {
             typeMain = AniType.Number, typeSub = AniTypeSub.Double, timeTotal = time,
-            ease = ease ?? new AniEaseLinear(), obj = new[] { obj, prop, "" }, value = value, isAfter = after,
+            ease = ease ?? DefaultEase, obj = new[] { obj, prop, "" }, value = value, isAfter = after,
             timeFinished = -delay
         };
     }
@@ -955,7 +966,7 @@ public static partial class ModAnimation
         return new AniData
         {
             typeMain = AniType.Number, typeSub = AniTypeSub.DoubleParam, timeTotal = time,
-            ease = ease ?? new AniEaseLinear(), obj = lambda, value = value, isAfter = after, timeFinished = -delay
+            ease = ease ?? DefaultEase, obj = lambda, value = value, isAfter = after, timeFinished = -delay
         };
     }
 
@@ -978,7 +989,7 @@ public static partial class ModAnimation
     {
         return new AniData
         {
-            typeMain = AniType.Color, timeTotal = time, ease = ease ?? new AniEaseLinear(),
+            typeMain = AniType.Color, timeTotal = time, ease = ease ?? DefaultEase,
             obj = new object[] { obj, prop, "" }, value = value, isAfter = after, timeFinished = -delay,
             valueLast = new ModBase.MyColor(0d, 0d, 0d, 0d)
         };
@@ -1001,7 +1012,7 @@ public static partial class ModAnimation
     {
         return new AniData
         {
-            typeMain = AniType.Color, timeTotal = time, ease = ease ?? new AniEaseLinear(),
+            typeMain = AniType.Color, timeTotal = time, ease = ease ?? DefaultEase,
             obj = new object[] { obj, prop, res },
             value = new ModBase.MyColor(System.Windows.Application.Current.FindResource(res)) -
                     new ModBase.MyColor(obj.GetValue(prop)),
@@ -1037,7 +1048,7 @@ public static partial class ModAnimation
                 Convert.ToDouble(((dynamic)obj).ActualHeight * value));
         return new AniData
         {
-            typeMain = AniType.Scale, timeTotal = time, ease = ease ?? new AniEaseLinear(), obj = obj,
+            typeMain = AniType.Scale, timeTotal = time, ease = ease ?? DefaultEase, obj = obj,
             value = changeRect, isAfter = after, timeFinished = -delay
         };
     }
@@ -1061,7 +1072,7 @@ public static partial class ModAnimation
         // Are we cool yet？
         return new AniData
         {
-            typeMain = AniType.TextAppear, ease = ease ?? new AniEaseLinear(),
+            typeMain = AniType.TextAppear, ease = ease ?? DefaultEase,
             timeTotal = timePerText
                 ? time * (obj is TextBlock ? ((dynamic)obj).Text : ((dynamic)obj).Context.ToString()).ToString().Length
                 : time,
@@ -1111,7 +1122,7 @@ public static partial class ModAnimation
     {
         return new AniData
         {
-            typeMain = AniType.ScaleTransform, timeTotal = time, ease = ease ?? new AniEaseLinear(), obj = obj,
+            typeMain = AniType.ScaleTransform, timeTotal = time, ease = ease ?? DefaultEase, obj = obj,
             value = value, isAfter = after, timeFinished = -delay
         };
     }
@@ -1134,7 +1145,7 @@ public static partial class ModAnimation
     {
         return new AniData
         {
-            typeMain = AniType.RotateTransform, timeTotal = time, ease = ease ?? new AniEaseLinear(), obj = obj,
+            typeMain = AniType.RotateTransform, timeTotal = time, ease = ease ?? DefaultEase, obj = obj,
             value = value, isAfter = after, timeFinished = -delay
         };
     }
@@ -1158,7 +1169,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.TranslateX,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -1183,7 +1194,7 @@ public static partial class ModAnimation
             typeMain = AniType.Number,
             typeSub = AniTypeSub.TranslateY,
             timeTotal = time,
-            ease = ease ?? new AniEaseLinear(),
+            ease = ease ?? DefaultEase,
             obj = obj,
             value = value,
             isAfter = after,
@@ -1285,6 +1296,67 @@ public static partial class ModAnimation
         public override double GetDelta(double t1, double t0)
         {
             return ModBase.MathClamp(t1, 0d, 1d) - ModBase.MathClamp(t0, 0d, 1d);
+        }
+    }
+
+    // Cubic / 三次方（现代 UI 的默认平滑曲线）
+    /// <summary>
+    ///     平滑开始（三次方）。适合退场、加速。
+    /// </summary>
+    public class AniEaseInCubic : AniEase
+    {
+        public override double GetValue(double t)
+        {
+            t = ModBase.MathClamp(t, 0d, 1d);
+            return t * t * t;
+        }
+    }
+
+    /// <summary>
+    ///     平滑结束（三次方）。适合入场、到位，是现代界面最常用的默认缓动。
+    /// </summary>
+    public class AniEaseOutCubic : AniEase
+    {
+        public override double GetValue(double t)
+        {
+            t = ModBase.MathClamp(t, 0d, 1d);
+            return 1d - Math.Pow(1d - t, 3d);
+        }
+    }
+
+    /// <summary>
+    ///     平滑开始与结束（三次方）。适合位移、状态切换等需要两端匀速的场景。
+    /// </summary>
+    public class AniEaseInOutCubic : AniEase
+    {
+        public override double GetValue(double t)
+        {
+            t = ModBase.MathClamp(t, 0d, 1d);
+            return t < 0.5d ? 4d * t * t * t : 1d - Math.Pow(-2d * t + 2d, 3d) / 2d;
+        }
+    }
+
+    // Spring / 弹簧（少量弹性，用于按钮、卡片等强调场景）
+    /// <summary>
+    ///     阻尼弹簧。适合需要轻微回弹的强调性入场/按下，观感更生动。
+    /// </summary>
+    public class AniEaseSpring : AniEase
+    {
+        private readonly double damping;
+        private readonly double frequency;
+
+        /// <param name="damping">阻尼系数，越大收敛越快。</param>
+        /// <param name="frequency">振荡频率，越大弹动越密。</param>
+        public AniEaseSpring(double damping = 6d, double frequency = 2.2d)
+        {
+            this.damping = damping;
+            this.frequency = frequency;
+        }
+
+        public override double GetValue(double t)
+        {
+            t = ModBase.MathClamp(t, 0d, 1d);
+            return 1d - Math.Exp(-damping * t) * Math.Cos(frequency * Math.PI * t);
         }
     }
 

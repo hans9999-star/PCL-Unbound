@@ -322,11 +322,11 @@ public partial class PageInstanceSetup
                 new[]
                 {
                     ModAnimation.AaGridLengthWidth(ColumnRamUsed, ramUsed - ColumnRamUsed.Width.Value, 800,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)),
+                        ease: new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaGridLengthWidth(ColumnRamGame, ramGameActual - ColumnRamGame.Width.Value, 800,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)),
+                        ease: new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaGridLengthWidth(ColumnRamEmpty, ramEmpty - ColumnRamEmpty.Width.Value, 800,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong))
+                        ease: new ModAnimation.AniEaseOutCubic())
                 }, "VersionSetup Ram Grid");
         }
         else
@@ -429,9 +429,9 @@ public partial class PageInstanceSetup
                     new[]
                     {
                         ModAnimation.AaX(LabRamGame, totalWidth - labGameWidth - LabRamGame.Margin.Left, 100,
-                            ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                            ease: new ModAnimation.AniEaseOutCubic()),
                         ModAnimation.AaX(LabRamGameTitle, totalWidth - labGameTitleWidth - LabRamGameTitle.Margin.Left,
-                            100, ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak))
+                            100, ease: new ModAnimation.AniEaseOutCubic())
                     }, "VersionSetup Ram TextRight");
             }
             else
@@ -449,9 +449,9 @@ public partial class PageInstanceSetup
                 new[]
                 {
                     ModAnimation.AaX(LabRamGame, 2d + rectUsedWidth - LabRamGame.Margin.Left, 100,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                        ease: new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaX(LabRamGameTitle, 2d + rectUsedWidth - LabRamGameTitle.Margin.Left, 100,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak))
+                        ease: new ModAnimation.AniEaseOutCubic())
                 }, "VersionSetup Ram TextRight");
         }
         else

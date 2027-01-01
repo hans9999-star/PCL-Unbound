@@ -448,12 +448,12 @@ public partial class PageToolsWiki
         }, 10);
 
         var fadeIn = ModAnimation.AaOpacity(target, 1d, 150, 0,
-            new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak));
+            new ModAnimation.AniEaseOutCubic());
         var slideUp = ModAnimation.AaDouble(i =>
         {
             if (target.RenderTransform is TranslateTransform t) t.Y += (double)i;
         }, -12d, 170, 0,
-            new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak));
+            new ModAnimation.AniEaseOutCubic());
 
         ModAnimation.AniStart(new[] { fadeOut, swap, fadeIn, slideUp }, "Wiki View Switch");
     }

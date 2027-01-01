@@ -236,7 +236,7 @@ public partial class PageDownloadBedrock
             ModAnimation.AaCode(() => PanMain.Visibility = Visibility.Collapsed, after: true),
             ModAnimation.AaOpacity(PanSelect, 1d - PanSelect.Opacity, 70, 100),
             ModAnimation.AaTranslateX(PanSelect, -((TranslateTransform)PanSelect.RenderTransform).X, 160, 100,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() => PanBack.IsHitTestVisible = true, after: true)
         }, "PageDownloadBedrock SelectPageSwitch");
     }
@@ -268,7 +268,7 @@ public partial class PageDownloadBedrock
             ModAnimation.AaCode(() => PanBack.ScrollToHome(), after: true),
             ModAnimation.AaOpacity(PanMain, 1d - PanMain.Opacity, 70, 100),
             ModAnimation.AaTranslateX(PanMain, -((TranslateTransform)PanMain.RenderTransform).X, 160, 100,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 PanSelect.Visibility = Visibility.Collapsed;

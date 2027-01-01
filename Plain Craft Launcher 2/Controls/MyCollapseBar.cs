@@ -85,7 +85,7 @@ public class MyCollapseBar : StackPanel
                 ModAnimation.AniStart(
                     ModAnimation.AaRotateTransform(_triangle,
                         target - ((RotateTransform)_triangle.RenderTransform).Angle, 250,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                        ease: new ModAnimation.AniEaseOutCubic()),
                     "MyCollapseBar " + _uuid, true);
             else
                 ((RotateTransform)_triangle.RenderTransform).Angle = target;
@@ -118,7 +118,7 @@ public class MyCollapseBar : StackPanel
         ModAnimation.AniStart(new List<ModAnimation.AniData>
         {
             ModAnimation.AaHeight(this, HeaderHeight - fullHeight, 200,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 _contentPanel.Visibility = Visibility.Collapsed;
@@ -143,7 +143,7 @@ public class MyCollapseBar : StackPanel
         ModAnimation.AniStart(new List<ModAnimation.AniData>
         {
             ModAnimation.AaHeight(this, fullHeight - HeaderHeight, 200,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 Height = double.NaN;

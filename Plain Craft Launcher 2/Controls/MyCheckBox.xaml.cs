@@ -263,12 +263,12 @@ public partial class MyCheckBox
         var scaleAnims = new List<ModAnimation.AniData>
         {
             ModAnimation.AaScale(ShapeBorder, 16.5d - ShapeBorder.Width, 1000,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong), absolute: true)
+                ease: new ModAnimation.AniEaseOutCubic(), absolute: true)
         };
         if (Checked == true)
             scaleAnims.Add(ModAnimation.AaScaleTransform(ShapeCheck,
                 0.9d - ((ScaleTransform)ShapeCheck.RenderTransform).ScaleX, 1000,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)));
+                ease: new ModAnimation.AniEaseOutCubic()));
         ModAnimation.AniStart(scaleAnims.ToArray(), "MyCheckBox Scale " + Uuid);
     }
 
@@ -282,11 +282,11 @@ public partial class MyCheckBox
         var scaleAnims = new List<ModAnimation.AniData>
         {
             ModAnimation.AaScale(ShapeBorder, 18d - ShapeBorder.Width,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong), absolute: true)
+                ease: new ModAnimation.AniEaseOutCubic(), absolute: true)
         };
         if (Checked == true)
             scaleAnims.Add(ModAnimation.AaScaleTransform(ShapeCheck, 1d - ((ScaleTransform)ShapeCheck.RenderTransform).ScaleX,
-                500, ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)));
+                500, ease: new ModAnimation.AniEaseOutCubic()));
         ModAnimation.AniStart(scaleAnims.ToArray(), "MyCheckBox Scale " + Uuid);
     }
 
@@ -356,7 +356,7 @@ public partial class MyCheckBox
             new[]
             {
                 ModAnimation.AaScale(ShapeBorder, 12d - ShapeBorder.Width, animationTimeOfCheck,
-                    ease: new ModAnimation.AniEaseOutFluent(), absolute: true),
+                    ease: new ModAnimation.AniEaseOutCubic(), absolute: true),
                 ModAnimation.AaScale(ShapeBorder, 6d, animationTimeOfCheck * 2,
                     (int)Math.Round(animationTimeOfCheck * 0.7d), new ModAnimation.AniEaseOutBack(), absolute: true)
             }, "MyCheckBox Background Scale " + Uuid);
@@ -376,7 +376,7 @@ public partial class MyCheckBox
         ModAnimation.AniStart(
             ModAnimation.AaScaleTransform(ShapeCheck, -((ScaleTransform)ShapeCheck.RenderTransform).ScaleX,
                 (int)Math.Round(animationTimeOfCheck * 0.9d),
-                ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
+                ease: new ModAnimation.AniEaseInCubic()),
             "MyCheckBox Check Scale Hide" + Uuid);
     }
 
@@ -396,7 +396,7 @@ public partial class MyCheckBox
             ModAnimation.AaScaleTransform(ShapeIndeterminate,
                 -((ScaleTransform)ShapeIndeterminate.RenderTransform).ScaleX,
                 (int)Math.Round(animationTimeOfCheck * 0.9d),
-                ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
+                ease: new ModAnimation.AniEaseInCubic()),
             "MyCheckBox Indeterminate Scale Hide" + Uuid);
     }
 

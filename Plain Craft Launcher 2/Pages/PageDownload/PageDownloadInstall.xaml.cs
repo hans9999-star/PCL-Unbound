@@ -248,7 +248,7 @@ public partial class PageDownloadInstall
             }, after: true),
             ModAnimation.AaOpacity(PanSelect, 1d - PanSelect.Opacity, 70, 100),
             ModAnimation.AaTranslateX(PanSelect, -((TranslateTransform)PanSelect.RenderTransform).X, 160, 100,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 PanBack.IsHitTestVisible = true;
@@ -307,7 +307,7 @@ public partial class PageDownloadInstall
             ModAnimation.AaCode(() => PanBack.ScrollToHome(), after: true),
             ModAnimation.AaOpacity(PanMinecraft, 1d - PanMinecraft.Opacity, 70, 100),
             ModAnimation.AaTranslateX(PanMinecraft, -((TranslateTransform)PanMinecraft.RenderTransform).X, 160, 100,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 PanSelect.Visibility = Visibility.Collapsed;
@@ -855,7 +855,7 @@ public partial class PageDownloadInstall
                 new[]
                 {
                     ModAnimation.AaTranslateY(panel, -((TranslateTransform)panel.RenderTransform).Y, 150,
-                        ease: new ModAnimation.AniEaseOutFluent()),
+                        ease: new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaOpacity(panel, 1d - panel.Opacity, 60)
                 }, "PageDownloadInstall Visibility " + panel.Name);
         else

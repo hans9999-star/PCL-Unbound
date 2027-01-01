@@ -71,7 +71,7 @@ public partial class MySkin
         isSkinMouseDown = false;
         ModAnimation.AniStart(
             ModAnimation.AaScaleTransform(this, 1d - ((ScaleTransform)RenderTransform).ScaleX, 60,
-                ease: new ModAnimation.AniEaseOutFluent()), "Skin Scale");
+                ease: new ModAnimation.AniEaseOutCubic()), "Skin Scale");
     }
 
     private void PanSkin_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -79,14 +79,14 @@ public partial class MySkin
         isSkinMouseDown = true;
         ModAnimation.AniStart(
             ModAnimation.AaScaleTransform(this, 0.9d - ((ScaleTransform)RenderTransform).ScaleX, 60,
-                ease: new ModAnimation.AniEaseOutFluent()), "Skin Scale");
+                ease: new ModAnimation.AniEaseOutCubic()), "Skin Scale");
     }
 
     private void PanSkin_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         ModAnimation.AniStart(
             ModAnimation.AaScaleTransform(this, 1d - ((ScaleTransform)RenderTransform).ScaleX, 60,
-                ease: new ModAnimation.AniEaseOutFluent()), "Skin Scale");
+                ease: new ModAnimation.AniEaseOutCubic()), "Skin Scale");
         if (!isSkinMouseDown) return;
         isSkinMouseDown = false;
         Click?.Invoke(sender, e);

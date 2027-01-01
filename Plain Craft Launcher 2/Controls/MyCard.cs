@@ -264,7 +264,7 @@ public class MyCard : AnimatedBackgroundGrid
         {
             // 短距离，直接使用 150ms 的缓动动画
             animList.Add(ModAnimation.AaHeight(this, delta, 150,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)));
+                ease: new ModAnimation.AniEaseOutCubic()));
         }
         else
         {
@@ -376,7 +376,7 @@ public class MyCard : AnimatedBackgroundGrid
             ModAnimation.AniStart(
                 ModAnimation.AaRotateTransform(MainSwap,
                     (field ? SwapLogoRight ? 270 : 0 : 180) - ((RotateTransform)MainSwap.RenderTransform).Angle,
-                    250, ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                    250, ease: new ModAnimation.AniEaseOutCubic()),
                 "MyCard Swap " + uuid, true);
         }
     }
@@ -458,9 +458,9 @@ public static partial class ModAnimation
             control.IsHitTestVisible = false;
             AniStart(new[]
             {
-                AaScaleTransform(control, -0.08d, 200, ease: new AniEaseInFluent()),
-                AaOpacity(control, -1, 200, ease: new AniEaseOutFluent()),
-                AaHeight(control, -control.ActualHeight, 150, 100, new AniEaseOutFluent()),
+                AaScaleTransform(control, -0.08d, 200, ease: new AniEaseInCubic()),
+                AaOpacity(control, -1, 200, ease: new AniEaseOutCubic()),
+                AaHeight(control, -control.ActualHeight, 150, 100, new AniEaseOutCubic()),
                 AaCode(() =>
                 {
                     if (removeFromChildren)

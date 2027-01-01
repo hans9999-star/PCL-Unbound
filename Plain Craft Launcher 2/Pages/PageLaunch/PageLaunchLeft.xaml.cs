@@ -697,10 +697,10 @@ public partial class PageLaunchLeft
             {
                 ModAnimation.AaGridLengthWidth(ProgressLaunchingFinished,
                     showProgress - ProgressLaunchingFinished.Width.Value, 260,
-                    ease: new ModAnimation.AniEaseOutFluent()),
+                    ease: new ModAnimation.AniEaseOutCubic()),
                 ModAnimation.AaGridLengthWidth(ProgressLaunchingUnfinished,
                     1d - showProgress - ProgressLaunchingUnfinished.Width.Value, 260,
-                    ease: new ModAnimation.AniEaseOutFluent())
+                    ease: new ModAnimation.AniEaseOutCubic())
             };
             var isDownloadStateChanged =
                 hasLaunchDownloader == (LabLaunchingDownload.Visibility == Visibility.Collapsed);
@@ -762,7 +762,7 @@ public partial class PageLaunchLeft
             return;
         ModAnimation.AniStart(new[]
         {
-            ModAnimation.AaWidth(PanLaunchingInfo, deltaWidth, 180, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaWidth(PanLaunchingInfo, deltaWidth, 180, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 isWidthAnimating = false;
@@ -782,7 +782,7 @@ public partial class PageLaunchLeft
             return;
         ModAnimation.AniStart(new[]
         {
-            ModAnimation.AaHeight(PanLaunchingInfo, deltaHeight, 180, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaHeight(PanLaunchingInfo, deltaHeight, 180, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 isHeightAnimating = false;
@@ -876,7 +876,7 @@ public partial class PageLaunchLeft
             new[]
             {
                 ModAnimation.AaOpacity(PanInput, 0d, 50),
-                ModAnimation.AaOpacity(PanInput, -PanInput.Opacity, 110, ease: new ModAnimation.AniEaseInFluent(),
+                ModAnimation.AaOpacity(PanInput, -PanInput.Opacity, 110, ease: new ModAnimation.AniEaseInCubic(),
                     after: true),
                 ModAnimation.AaScaleTransform(PanInput, 1.2d - ((ScaleTransform)PanInput.RenderTransform).ScaleX, 160),
                 ModAnimation.AaOpacity(PanLaunching, 1d - PanLaunching.Opacity, 150, 100),
@@ -902,7 +902,7 @@ public partial class PageLaunchLeft
                 ModAnimation.AaOpacity(PanLaunching, -PanLaunching.Opacity, 150),
                 ModAnimation.AaScaleTransform(PanLaunching,
                     0.8d - ((ScaleTransform)PanLaunching.RenderTransform).ScaleX, 150,
-                    ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                    ease: new ModAnimation.AniEaseOutCubic()),
                 ModAnimation.AaOpacity(PanInput, 1d - PanInput.Opacity, 250, 50),
                 ModAnimation.AaScaleTransform(PanInput, 1d - ((ScaleTransform)PanInput.RenderTransform).ScaleX, 300, 50,
                     new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
@@ -1003,7 +1003,7 @@ public partial class PageLaunchLeft
                 // 执行动画
                 Dispatcher.Invoke(() => ModAnimation.AniStart(new[]
                 {
-                    ModAnimation.AaOpacity(PanLogin, -PanLogin.Opacity, 100, ease: new ModAnimation.AniEaseOutFluent()),
+                    ModAnimation.AaOpacity(PanLogin, -PanLogin.Opacity, 100, ease: new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaCode(() =>
                     {
                         ModAnimation.AniBeginControl();
@@ -1011,7 +1011,7 @@ public partial class PageLaunchLeft
                         PanLogin.Children.Add((UIElement)pageNew);
                         ModAnimation.AniEndControl();
                     }, 100),
-                    ModAnimation.AaOpacity(PanLogin, 1d, 100, 120, new ModAnimation.AniEaseInFluent())
+                    ModAnimation.AaOpacity(PanLogin, 1d, 100, 120, new ModAnimation.AniEaseInCubic())
                 }, "FrmLogin PageChange"), DispatcherPriority.Render);
             }
             else

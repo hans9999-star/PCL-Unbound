@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -192,7 +192,7 @@ public partial class MyRadioBox : IMyRadio
                     new[]
                     {
                         ModAnimation.AaScale(ShapeBorder, 10d - ShapeBorder.Width, animationTimeOfCheck,
-                            ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak), absolute: true),
+                            ease: new ModAnimation.AniEaseOutCubic(), absolute: true),
                         ModAnimation.AaScale(ShapeBorder, 8d, animationTimeOfCheck * 2,
                             (int)Math.Round(animationTimeOfCheck * 0.6d), new ModAnimation.AniEaseOutBack(),
                             absolute: true)
@@ -219,13 +219,13 @@ public partial class MyRadioBox : IMyRadio
                     new[]
                     {
                         ModAnimation.AaScale(ShapeBorder, 18d - ShapeBorder.Width, animationTimeOfCheck,
-                            ease: new ModAnimation.AniEaseOutFluent(), absolute: true)
+                            ease: new ModAnimation.AniEaseOutCubic(), absolute: true)
                     }, "MyRadioBox Border " + Uuid);
                 ModAnimation.AniStart(
                     new[]
                     {
                         ModAnimation.AaScale(ShapeDot, -ShapeDot.Width, animationTimeOfCheck,
-                            ease: new ModAnimation.AniEaseInFluent(), absolute: true),
+                            ease: new ModAnimation.AniEaseInCubic(), absolute: true),
                         ModAnimation.AaOpacity(ShapeDot, -ShapeDot.Opacity,
                             (int)Math.Round(animationTimeOfCheck * 0.5d), (int)Math.Round(animationTimeOfCheck * 0.2d))
                     }, "MyRadioBox Dot " + Uuid);
@@ -281,7 +281,7 @@ public partial class MyRadioBox : IMyRadio
         if (!Checked)
             ModAnimation.AniStart(
                 ModAnimation.AaScale(ShapeBorder, 16.5d - ShapeBorder.Width, 1000,
-                    ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong), absolute: true),
+                    ease: new ModAnimation.AniEaseOutCubic(), absolute: true),
                 "MyRadioBox Border " + Uuid);
     }
 
@@ -295,7 +295,7 @@ public partial class MyRadioBox : IMyRadio
         if (!Checked)
             ModAnimation.AniStart(
                 ModAnimation.AaScale(ShapeBorder, 18d - ShapeBorder.Width,
-                    ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong), absolute: true),
+                    ease: new ModAnimation.AniEaseOutCubic(), absolute: true),
                 "MyRadioBox Border " + Uuid);
     }
 

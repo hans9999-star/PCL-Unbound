@@ -269,7 +269,7 @@ public partial class MyLoading
         {
             ModAnimation.AaRotateTransform(PathPickaxe, -20 - ((RotateTransform)PathPickaxe.RenderTransform).Angle, 350,
                 250, new ModAnimation.AniEaseInBack(ModAnimation.AniEasePower.Weak)),
-            ModAnimation.AaRotateTransform(PathPickaxe, 50d, 900, ease: new ModAnimation.AniEaseOutFluent(),
+            ModAnimation.AaRotateTransform(PathPickaxe, 50d, 900, ease: new ModAnimation.AniEaseOutCubic(),
                 after: true),
             ModAnimation.AaRotateTransform(PathPickaxe, 25d, 900,
                 ease: new ModAnimation.AniEaseOutElastic(ModAnimation.AniEasePower.Weak)),
@@ -282,11 +282,11 @@ public partial class MyLoading
                 errorAnimationWaiting = false;
             }),
             ModAnimation.AaOpacity(PathLeft, -1, 100, 50),
-            ModAnimation.AaX(PathLeft, -5, 180, ease: new ModAnimation.AniEaseOutFluent()),
-            ModAnimation.AaY(PathLeft, -6, 180, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaX(PathLeft, -5, 180, ease: new ModAnimation.AniEaseOutCubic()),
+            ModAnimation.AaY(PathLeft, -6, 180, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaOpacity(PathRight, -1, 100, 50),
-            ModAnimation.AaX(PathRight, 5d, 180, ease: new ModAnimation.AniEaseOutFluent()),
-            ModAnimation.AaY(PathRight, -6, 180, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaX(PathRight, 5d, 180, ease: new ModAnimation.AniEaseOutCubic()),
+            ModAnimation.AaY(PathRight, -6, 180, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(() =>
             {
                 isLooping = false;

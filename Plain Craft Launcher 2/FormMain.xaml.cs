@@ -549,7 +549,7 @@ public partial class FormMain
                 ModAnimation.AniStart(new[]
                 {
                     ModAnimation.AaOpacity(this, -Opacity, 140, 40,
-                        new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                        new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaDouble(i =>
                     {
                         transformScale.ScaleX += (double)i;
@@ -557,10 +557,10 @@ public partial class FormMain
                     }, 0.88d - transformScale.ScaleX, 180),
                     ModAnimation.AaDouble(i => transformPos.Y += (double)i,
                         20d - transformPos.Y, 180, 0,
-                        new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                        new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaDouble(i => transformRotate.Angle += (double)i,
                         0.6d - transformRotate.Angle, 180, 0,
-                        new ModAnimation.AniEaseInoutFluent(ModAnimation.AniEasePower.Weak)),
+                        new ModAnimation.AniEaseInOutCubic()),
                     ModAnimation.AaCode(() =>
                     {
                         IsHitTestVisible = false;
@@ -2062,7 +2062,7 @@ public partial class FormMain
                     {
                     ModAnimation.AaOpacity(PanTitleMain, -PanTitleMain.Opacity, 150),
                     ModAnimation.AaX(PanTitleMain, 12d - PanTitleMain.Margin.Left, 150,
-                        ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
+                        ease: new ModAnimation.AniEaseInCubic()),
                     ModAnimation.AaOpacity(PanTitleInner, 1d - PanTitleInner.Opacity, 150, 200),
                     ModAnimation.AaX(PanTitleInner, -PanTitleInner.Margin.Left, 350, 200,
                         new ModAnimation.AniEaseOutBack()),
@@ -2297,7 +2297,7 @@ public partial class FormMain
                 {
                     ModAnimation.AaOpacity(PanTitleInner, -PanTitleInner.Opacity, 150),
                     ModAnimation.AaX(PanTitleInner, -18 - PanTitleInner.Margin.Left, 150,
-                        ease: new ModAnimation.AniEaseInFluent()),
+                        ease: new ModAnimation.AniEaseInCubic()),
                     ModAnimation.AaOpacity(PanTitleMain, 1d - PanTitleMain.Opacity, 150, 200),
                     ModAnimation.AaX(PanTitleMain, -PanTitleMain.Margin.Left, 350, 200,
                         new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
@@ -2329,7 +2329,7 @@ public partial class FormMain
                     new[]
                     {
                         ModAnimation.AaWidth(RectLeftBackground, newWidth - RectLeftBackground.Width, 180,
-                            ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
+                            ease: new ModAnimation.AniEaseOutCubic()),
                         ModAnimation.AaOpacity(RectLeftShadow, 1d - RectLeftShadow.Opacity, 180),
                         ModAnimation.AaCode(() => PanMainLeft.IsHitTestVisible = true, 150)
                     }, "FrmMain LeftChange", true);
@@ -2339,7 +2339,7 @@ public partial class FormMain
                     new[]
                     {
                         ModAnimation.AaWidth(RectLeftBackground, -RectLeftBackground.Width, 180,
-                            ease: new ModAnimation.AniEaseOutFluent()),
+                            ease: new ModAnimation.AniEaseOutCubic()),
                         ModAnimation.AaOpacity(RectLeftShadow, -RectLeftShadow.Opacity, 180),
                         ModAnimation.AaCode(() => PanMainLeft.IsHitTestVisible = true, 150)
                     }, "FrmMain LeftChange", true);

@@ -106,9 +106,9 @@ public partial class MyToast
         ModAnimation.AniStop($"Toast Drag Return {Uuid}");
         var enterAnimations = new List<ModAnimation.AniData>
         {
-            ModAnimation.AaTranslateX(this, -60, 400, ease: new ModAnimation.AniEaseOutFluent()),
-            ModAnimation.AaHeight(this, _targetHeight, 150, ease: new ModAnimation.AniEaseOutFluent()),
-            ModAnimation.AaOpacity(this, 1, 100)
+            ModAnimation.AaTranslateX(this, -60, 360, ease: new ModAnimation.AniEaseOutCubic()),
+            ModAnimation.AaHeight(this, _targetHeight, 180, ease: new ModAnimation.AniEaseOutCubic()),
+            ModAnimation.AaOpacity(this, 1, 150, ease: new ModAnimation.AniEaseOutCubic())
         };
         ModAnimation.AniStart(enterAnimations, $"Toast Show {Uuid}");
 
@@ -127,9 +127,9 @@ public partial class MyToast
         Height = _targetHeight;
         ModAnimation.AniStart(new List<ModAnimation.AniData>
         {
-            ModAnimation.AaTranslateX(this, -8, 70, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaTranslateX(this, -8, 70, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaTranslateX(this, 16, 70, after: true),
-            ModAnimation.AaTranslateX(this, -8, 60, after: true, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaTranslateX(this, -8, 60, after: true, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(RestartHideAnimation, after: true),
         }, $"Toast Emphasize {Uuid}");
     }
@@ -145,9 +145,9 @@ public partial class MyToast
         var delay = (int)Math.Round(delayMs);
         ModAnimation.AniStart(new List<ModAnimation.AniData>
         {
-            ModAnimation.AaTranslateX(this, 60, 200, delay, new ModAnimation.AniEaseInFluent()),
-            ModAnimation.AaOpacity(this, -1, 150, delay),
-            ModAnimation.AaHeight(this, -_targetHeight, 100, ease: new ModAnimation.AniEaseOutFluent(), after: true),
+            ModAnimation.AaTranslateX(this, 60, 220, delay, new ModAnimation.AniEaseInCubic()),
+            ModAnimation.AaOpacity(this, -1, 160, delay, new ModAnimation.AniEaseInCubic()),
+            ModAnimation.AaHeight(this, -_targetHeight, 120, ease: new ModAnimation.AniEaseInCubic(), after: true),
             ModAnimation.AaCode(() =>
             {
                 if (Parent is Panel p)
@@ -170,7 +170,7 @@ public partial class MyToast
         ProgressBar.BeginAnimation(WidthProperty, null);
         ModAnimation.AniStart(new List<ModAnimation.AniData>
         {
-            ModAnimation.AaTranslateX(this, 60, 150, ease: new ModAnimation.AniEaseInFluent()),
+            ModAnimation.AaTranslateX(this, 60, 150, ease: new ModAnimation.AniEaseInCubic()),
             ModAnimation.AaOpacity(this, -1, 100),
             ModAnimation.AaCode(() =>
             {
@@ -362,7 +362,7 @@ public partial class MyToast
 
         ModAnimation.AniStart(new List<ModAnimation.AniData>
         {
-            ModAnimation.AaTranslateX(this, -currentX, ReturnAnimationMs, ease: new ModAnimation.AniEaseOutFluent()),
+            ModAnimation.AaTranslateX(this, -currentX, ReturnAnimationMs, ease: new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaOpacity(this, 1d - currentOpacity, ReturnAnimationMs),
             ModAnimation.AaCode(() => StartHideAnimation(GetProgressRemainingMs()), after: true)
         }, $"Toast Drag Return {Uuid}");

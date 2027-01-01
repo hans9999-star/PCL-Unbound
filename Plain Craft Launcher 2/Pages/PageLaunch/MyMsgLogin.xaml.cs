@@ -218,12 +218,12 @@ public partial class MyMsgLogin
             ModAnimation.AniStart(
                 new[]
                 {
-                    ModAnimation.AaOpacity(this, 1d, 120, 60),
+                    ModAnimation.AaOpacity(this, 1d, 150, 40, new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaDouble(i => TransformPos.Y += (double)i,
-                        -TransformPos.Y, 300, 60, new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
+                        -TransformPos.Y, 300, 40, new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaDouble(i => TransformRotate.Angle += (double)i,
-                        -TransformRotate.Angle, 300, 60,
-                        new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak))
+                        -TransformRotate.Angle, 300, 40,
+                        new ModAnimation.AniEaseOutCubic())
                 }, "MyMsgBox " + uuid);
             // 记录日志
             ModBase.Log($"[Control] 正版验证弹窗：{LabTitle.Text}\r\n{LabCaption.Text}");
@@ -249,13 +249,13 @@ public partial class MyMsgLogin
                     ModAnimation.AniStart(ModAnimation.AaColor(ModMain.frmMain.PanMsgBackground,
                         BlurBorder.BackgroundProperty,
                         new ModBase.MyColor(0d, 0d, 0d, 0d) - ModMain.frmMain.PanMsgBackground.Background, 200,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)));
+                        ease: new ModAnimation.AniEaseOutCubic()));
             }, 30),
-            ModAnimation.AaOpacity(this, -Opacity, 80, 20),
+            ModAnimation.AaOpacity(this, -Opacity, 120, 20, new ModAnimation.AniEaseInCubic()),
             ModAnimation.AaDouble(i => TransformPos.Y += (double)i, 20d - TransformPos.Y,
-                150, 0, new ModAnimation.AniEaseOutFluent()),
+                140, 0, new ModAnimation.AniEaseInCubic()),
             ModAnimation.AaDouble(i => TransformRotate.Angle += (double)i,
-                6d - TransformRotate.Angle, 150, 0, new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
+                6d - TransformRotate.Angle, 140, 0, new ModAnimation.AniEaseInCubic()),
             ModAnimation.AaCode(() => ((Grid)Parent).Children.Remove(this), after: true)
         }, "MyMsgBox " + uuid);
     }

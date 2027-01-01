@@ -52,7 +52,7 @@ public class MyScrollViewer : ScrollViewer
         {
             realOffset = ModBase.MathClamp(realOffset + (double)animDelta, 0d, ExtentHeight - ActualHeight);
             ScrollToVerticalOffset(realOffset);
-        }, delta * DeltaMult, 300, 0, new ModAnimation.AniEaseOutFluent((ModAnimation.AniEasePower)6), false));
+        }, delta * DeltaMult, 300, 0, new ModAnimation.AniEaseOutCubic(), false));
     }
 
     private void MyScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)

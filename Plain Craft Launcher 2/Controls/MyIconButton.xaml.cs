@@ -372,8 +372,8 @@ public partial class MyIconButton
         Focus();
         // 指向
         ModAnimation.AniStart(
-            ModAnimation.AaScaleTransform(PanBack, 0.8d - ((ScaleTransform)PanBack.RenderTransform).ScaleX,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)),
+            ModAnimation.AaScaleTransform(PanBack, 0.86d - ((ScaleTransform)PanBack.RenderTransform).ScaleX,
+                ease: new ModAnimation.AniEaseSpring()),
             "MyIconButton Scale " + Uuid);
     }
 
@@ -388,7 +388,7 @@ public partial class MyIconButton
                     ModAnimation.AaScaleTransform(PanBack, 1.05d - ((ScaleTransform)PanBack.RenderTransform).ScaleX,
                         250, ease: new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
                     ModAnimation.AaScaleTransform(PanBack, -0.05d, 250,
-                        ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong))
+                        ease: new ModAnimation.AniEaseOutCubic())
                 }, "MyIconButton Scale " + Uuid);
         }
 
@@ -402,7 +402,7 @@ public partial class MyIconButton
             new[]
             {
                 ModAnimation.AaScaleTransform(PanBack, 1d - ((ScaleTransform)PanBack.RenderTransform).ScaleX, 250,
-                    ease: new ModAnimation.AniEaseOutFluent())
+                    ease: new ModAnimation.AniEaseOutCubic())
             }, "MyIconButton Scale " + Uuid);
         RefreshAnim(); // 直接刷新颜色以判断是否已触发 MouseLeave
     }
@@ -440,7 +440,7 @@ public static partial class ModAnimation
         control.IsHitTestVisible = false;
         AniStart(new[]
         {
-            AaScaleTransform(control, -1.5d, 200, ease: new AniEaseInFluent()),
+            AaScaleTransform(control, -1.5d, 200, ease: new AniEaseInCubic()),
             AaCode(() =>
             {
                 if (removeFromChildren)

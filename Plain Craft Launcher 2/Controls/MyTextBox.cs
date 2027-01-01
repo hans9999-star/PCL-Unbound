@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -222,7 +222,7 @@ public class MyTextBox : TextBox
                     {
                         ModAnimation.AaOpacity(labWrong, -labWrong.Opacity, 150),
                         ModAnimation.AaHeight(labWrong, -labWrong.Height, 150,
-                            ease: new ModAnimation.AniEaseOutFluent()),
+                            ease: new ModAnimation.AniEaseOutCubic()),
                         ModAnimation.AaCode(() => labWrong.Visibility = Visibility.Collapsed, after: true)
                     }, "MyTextBox Validate " + Uuid);
             }
@@ -236,7 +236,7 @@ public class MyTextBox : TextBox
                     {
                         ModAnimation.AaOpacity(labWrong, 1d - labWrong.Opacity, 150),
                         ModAnimation.AaHeight(labWrong, 21d - labWrong.Height, 150,
-                            ease: new ModAnimation.AniEaseOutFluent())
+                            ease: new ModAnimation.AniEaseOutCubic())
                     }, "MyTextBox Validate " + Uuid);
             }
             else

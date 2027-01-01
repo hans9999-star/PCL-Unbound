@@ -37,7 +37,7 @@ public class MyPageLeft : Grid
             // 缩放动画
             if (RenderTransform is not ScaleTransform)
             {
-                RenderTransform = new ScaleTransform(0.96d, 0.96d);
+                RenderTransform = new ScaleTransform(0.94d, 0.94d);
                 RenderTransformOrigin = new Point(0.5d, 0.5d);
             }
 
@@ -45,9 +45,9 @@ public class MyPageLeft : Grid
             ModAnimation.AniStart(
                 new[]
                 {
-                    ModAnimation.AaScaleTransform(this, 1d - ((ScaleTransform)RenderTransform).ScaleX,
-                        ease: new ModAnimation.AniEaseOutBack((ModAnimation.AniEasePower)2)),
-                    ModAnimation.AaOpacity(this, 1d, 100)
+                    ModAnimation.AaScaleTransform(this, 1d - ((ScaleTransform)RenderTransform).ScaleX, 220,
+                        ease: new ModAnimation.AniEaseOutCubic()),
+                    ModAnimation.AaOpacity(this, 1d, 180)
                 }, "PageLeft PageChange " + uuid);
         }
         else
@@ -70,21 +70,19 @@ public class MyPageLeft : Grid
                 else
                 {
                     element.Opacity = 0d;
-                    element.RenderTransform = new TranslateTransform(-25, 0d);
+                    element.RenderTransform = new TranslateTransform(-20, 0d);
                     if (element is MyListItem)
                         ((MyListItem)element).isMouseOverAnimationEnabled = false;
-                    aniList.Add(ModAnimation.AaOpacity(element, element is TextBlock ? 0.6d : 1d, 100, delay,
-                        new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)));
-                    aniList.Add(ModAnimation.AaTranslateX(element, 5d, 200, delay,
-                        new ModAnimation.AniEaseOutFluent()));
-                    aniList.Add(ModAnimation.AaTranslateX(element, 20d, 300, delay,
-                        new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)));
+                    aniList.Add(ModAnimation.AaOpacity(element, element is TextBlock ? 0.6d : 1d, 180, delay,
+                        new ModAnimation.AniEaseOutCubic()));
+                    aniList.Add(ModAnimation.AaTranslateX(element, 20d, 220, delay,
+                        new ModAnimation.AniEaseOutCubic()));
                     if (element is MyListItem)
                         aniList.Add(ModAnimation.AaCode(() =>
                         {
                             ((MyListItem)element).isMouseOverAnimationEnabled = true;
                             ((MyListItem)element).RefreshColor(this, new EventArgs());
-                        }, delay + 280));
+                        }, delay + 220));
                     delay += Math.Max(15 - id, 7) * 2;
                     id += 1;
                 }
@@ -108,9 +106,9 @@ public class MyPageLeft : Grid
             ModAnimation.AniStart(
                 new[]
                 {
-                    ModAnimation.AaScaleTransform(this, 0.95d - ((ScaleTransform)RenderTransform).ScaleX, 110,
-                        ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
-                    ModAnimation.AaOpacity(this, -Opacity, 80, 30)
+                    ModAnimation.AaScaleTransform(this, 0.96d - ((ScaleTransform)RenderTransform).ScaleX, 140,
+                        ease: new ModAnimation.AniEaseInCubic()),
+                    ModAnimation.AaOpacity(this, -Opacity, 120)
                 }, "PageLeft PageChange " + uuid);
         }
         else
@@ -121,9 +119,11 @@ public class MyPageLeft : Grid
             var controls = GetAllAnimControls();
             foreach (var Element in controls)
             {
-                aniList.Add(ModAnimation.AaOpacity(Element, -Element.Opacity, 50,
-                    (int)Math.Round(70d / controls.Count * id)));
-                aniList.Add(ModAnimation.AaTranslateX(Element, -6, 50, (int)Math.Round(70d / controls.Count * id)));
+                var itemDelay = id * 20;
+                aniList.Add(ModAnimation.AaOpacity(Element, -Element.Opacity, 140, itemDelay,
+                    new ModAnimation.AniEaseInCubic()));
+                aniList.Add(ModAnimation.AaTranslateX(Element, -8, 140, itemDelay,
+                    new ModAnimation.AniEaseInCubic()));
                 id += 1;
             }
 

@@ -167,9 +167,8 @@ public partial class MyButton
         ModAnimation.AniStart(
             new[]
             {
-                ModAnimation.AaScaleTransform(PanFore, 0.955d - ((ScaleTransform)PanFore.RenderTransform).ScaleX, 80,
-                    ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.ExtraStrong)),
-                ModAnimation.AaScaleTransform(PanFore, -0.01d, 700, ease: new ModAnimation.AniEaseOutFluent())
+                ModAnimation.AaScaleTransform(PanFore, 0.94d - ((ScaleTransform)PanFore.RenderTransform).ScaleX, 130,
+                    ease: new ModAnimation.AniEaseSpring())
             }, "MyButton Scale " + Uuid);
     }
 
@@ -189,8 +188,8 @@ public partial class MyButton
         ModAnimation.AniStart(
             new[]
             {
-                ModAnimation.AaScaleTransform(PanFore, 1d - ((ScaleTransform)PanFore.RenderTransform).ScaleX, 300, 10,
-                    new ModAnimation.AniEaseOutFluent())
+                ModAnimation.AaScaleTransform(PanFore, 1d - ((ScaleTransform)PanFore.RenderTransform).ScaleX, 240, 10,
+                    new ModAnimation.AniEaseOutCubic())
             }, "MyButton Scale " + Uuid);
     }
 
@@ -204,7 +203,7 @@ public partial class MyButton
             return;
         isMouseDown = false;
         ModAnimation.AniStart(
-            ModAnimation.AaScaleTransform(PanFore, 1d - ((ScaleTransform)PanFore.RenderTransform).ScaleX, 800,
-                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)), "MyButton Scale " + Uuid);
+            ModAnimation.AaScaleTransform(PanFore, 1d - ((ScaleTransform)PanFore.RenderTransform).ScaleX, 320,
+                ease: new ModAnimation.AniEaseOutCubic()), "MyButton Scale " + Uuid);
     }
 }

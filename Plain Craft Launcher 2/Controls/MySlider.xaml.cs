@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -90,7 +90,7 @@ public partial class MySlider
                                 Math.Max(0d, newWidth + (newWidth < 0.5d ? 0d : 0.5d)) - LineFore.Width,
                                 (int)Math.Round(time),
                                 ease: time > 50d
-                                    ? new ModAnimation.AniEaseOutFluent()
+                                    ? new ModAnimation.AniEaseOutCubic()
                                     : new ModAnimation.AniEaseLinear()),
                             ModAnimation.AaWidth(LineBack,
                                 Math.Max(0d,
@@ -98,11 +98,11 @@ public partial class MySlider
                                     (ActualWidth - ShapeDot.Width - newWidth < 0.5d ? 0d : 0.5d)) - LineBack.Width,
                                 (int)Math.Round(time),
                                 ease: time > 50d
-                                    ? new ModAnimation.AniEaseOutFluent()
+                                    ? new ModAnimation.AniEaseOutCubic()
                                     : new ModAnimation.AniEaseLinear()),
                             ModAnimation.AaX(ShapeDot, newWidth - ShapeDot.Margin.Left, (int)Math.Round(time),
                                 ease: time > 50d
-                                    ? new ModAnimation.AniEaseOutFluent()
+                                    ? new ModAnimation.AniEaseOutCubic()
                                     : new ModAnimation.AniEaseLinear())
                         }, "MySlider Progress " + Uuid);
                 }
@@ -154,7 +154,7 @@ public partial class MySlider
         ModMain.frmMain.DragDoing();
         ModAnimation.AniStart(
             ModAnimation.AaScaleTransform(ShapeDot, 1.3d - ((ScaleTransform)ShapeDot.RenderTransform).ScaleX, 40,
-                ease: new ModAnimation.AniEaseOutFluent()), "MySlider Scale " + Uuid);
+                ease: new ModAnimation.AniEaseOutCubic()), "MySlider Scale " + Uuid);
         RefreshPopup();
         ModAnimation.AniStop("MySlider KeyPopup " + Uuid);
     }
@@ -181,7 +181,7 @@ public partial class MySlider
         RefreshColor();
         ModAnimation.AniStart(
             ModAnimation.AaScaleTransform(ShapeDot, 1d - ((ScaleTransform)ShapeDot.RenderTransform).ScaleX, 200,
-                ease: new ModAnimation.AniEaseOutFluent()), "MySlider Scale " + Uuid);
+                ease: new ModAnimation.AniEaseOutCubic()), "MySlider Scale " + Uuid);
         Popup.IsOpen = false;
     }
 

@@ -671,9 +671,9 @@ public partial class PageLinkMain
                 new[]
                 {
                     ModAnimation.AaGridLengthWidth(ColumnProgressA, newProgress - ColumnProgressA.Width.Value, 300,
-                        ease: new ModAnimation.AniEaseOutFluent()),
+                        ease: new ModAnimation.AniEaseOutCubic()),
                     ModAnimation.AaGridLengthWidth(ColumnProgressB, 1d - newProgress - ColumnProgressB.Width.Value, 300,
-                        ease: new ModAnimation.AniEaseOutFluent())
+                        ease: new ModAnimation.AniEaseOutCubic())
                 }, "LobbyController Progress");
         }
     }

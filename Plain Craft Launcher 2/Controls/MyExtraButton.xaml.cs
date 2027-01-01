@@ -115,11 +115,11 @@ public partial class MyExtraButton
                         new[]
                         {
                             ModAnimation.AaScaleTransform(this, 0.3d - ((ScaleTransform)RenderTransform).ScaleX, 500,
-                                60, new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                                60, new ModAnimation.AniEaseOutCubic()),
                             ModAnimation.AaScaleTransform(this, 0.7d, 500, 60,
                                 new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
                             ModAnimation.AaHeight(this, 50d - Height, 200,
-                                ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak))
+                                ease: new ModAnimation.AniEaseOutCubic())
                         }, "MyExtraButton MainScale " + Uuid);
                 }
                 else
@@ -129,8 +129,8 @@ public partial class MyExtraButton
                         new[]
                         {
                             ModAnimation.AaScaleTransform(this, -((ScaleTransform)RenderTransform).ScaleX, 100,
-                                ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
-                            ModAnimation.AaHeight(this, -Height, 400, 100, new ModAnimation.AniEaseOutFluent()),
+                                ease: new ModAnimation.AniEaseInCubic()),
+                            ModAnimation.AaHeight(this, -Height, 400, 100, new ModAnimation.AniEaseOutCubic()),
                             ModAnimation.AaCode(() => Visibility = Visibility.Collapsed, after: true)
                         }, "MyExtraButton MainScale " + Uuid);
                 }
@@ -157,9 +157,9 @@ public partial class MyExtraButton
             new[]
             {
                 ModAnimation.AaScaleTransform(PanScale, targetScale - ((ScaleTransform)PanScale.RenderTransform).ScaleX,
-                    800, ease: new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Strong)),
+                    800, ease: new ModAnimation.AniEaseOutCubic()),
                 ModAnimation.AaScaleTransform(PanScale, reboundScale, reboundDuration,
-                    ease: new ModAnimation.AniEaseOutFluent())
+                    ease: new ModAnimation.AniEaseOutCubic())
             }, "MyExtraButton Scale " + Uuid);
     }
 
@@ -249,7 +249,7 @@ public partial class MyExtraButton
             new[]
             {
                 ModAnimation.AaScaleTransform(PanScale, 1d - ((ScaleTransform)PanScale.RenderTransform).ScaleX, 500,
-                    ease: new ModAnimation.AniEaseOutFluent())
+                    ease: new ModAnimation.AniEaseOutCubic())
             }, "MyExtraButton Scale " + Uuid);
         RefreshColor(); // 直接刷新颜色以判断是否已触发 MouseLeave
     }
@@ -309,7 +309,7 @@ public partial class MyExtraButton
                 new[]
                 {
                     ModAnimation.AaScaleTransform(shape, 13d, 1000,
-                        ease: new ModAnimation.AniEaseInoutFluent(ModAnimation.AniEasePower.Strong, 0.3d)),
+                        ease: new ModAnimation.AniEaseInOutCubic()),
                     ModAnimation.AaOpacity(shape, -shape.Opacity, 1000),
                     ModAnimation.AaCode(() => PanScale.Children.Remove(shape), after: true)
                 }, "ExtraButton Ribble " + ModBase.GetUuid());

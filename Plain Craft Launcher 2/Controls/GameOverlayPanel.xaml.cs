@@ -90,7 +90,7 @@ public partial class GameOverlayPanel
             ImgPano.Source = bitmap;
             ModAnimation.AniStart(
                 ModAnimation.AaOpacity(ImgPano, 0.9d - ImgPano.Opacity, 400, 0,
-                    new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                    new ModAnimation.AniEaseOutCubic()),
                 "Overlay Pano Fade");
         }
         catch (Exception ex)
@@ -157,11 +157,11 @@ public partial class GameOverlayPanel
         ModAnimation.AniStart(new[]
         {
             ModAnimation.AaOpacity(PanDim, 0.5d - PanDim.Opacity, 160, 0,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaOpacity(PanMain, 1d - PanMain.Opacity, 200, 30,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaDouble(i => slide.Y += (double)i, -16d, 220, 30,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak))
+                new ModAnimation.AniEaseOutCubic())
         }, OverlayAnimKey);
 
         TextSearch.Focus();
@@ -184,11 +184,11 @@ public partial class GameOverlayPanel
         ModAnimation.AniStart(new[]
         {
             ModAnimation.AaOpacity(PanDim, -PanDim.Opacity, 130, 0,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaOpacity(PanMain, -PanMain.Opacity, 130, 0,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaDouble(i => slide.Y += (double)i, 16d, 150, 0,
-                new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                new ModAnimation.AniEaseOutCubic()),
             ModAnimation.AaCode(new System.Threading.ThreadStart(() =>
             {
                 ModGameOverlay.Close();
@@ -214,11 +214,11 @@ public partial class GameOverlayPanel
             ModAnimation.AniStart(new[]
             {
                 ModAnimation.AaOpacity(PanDim, 0.5d, 180, 0,
-                    new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                    new ModAnimation.AniEaseOutCubic()),
                 ModAnimation.AaOpacity(PanMain, 1d, 220, 50,
-                    new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak)),
+                    new ModAnimation.AniEaseOutCubic()),
                 ModAnimation.AaDouble(i => slide.Y += (double)i, -16d, 240, 50,
-                    new ModAnimation.AniEaseOutFluent(ModAnimation.AniEasePower.Weak))
+                    new ModAnimation.AniEaseOutCubic())
             }, OverlayAnimKey);
 
             TextSearch.Focus();

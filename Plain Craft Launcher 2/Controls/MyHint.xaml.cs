@@ -187,9 +187,9 @@ public static partial class ModAnimation
         control.IsHitTestVisible = false;
         AniStart(new[]
         {
-            AaScaleTransform(control, -0.08d, 200, ease: new AniEaseInFluent()),
-            AaOpacity(control, -1, 200, ease: new AniEaseOutFluent()),
-            AaHeight(control, -control.ActualHeight, 150, 100, new AniEaseOutFluent()),
+            AaScaleTransform(control, -0.08d, 200, ease: new AniEaseInCubic()),
+            AaOpacity(control, -1, 200, ease: new AniEaseOutCubic()),
+            AaHeight(control, -control.ActualHeight, 150, 100, new AniEaseOutCubic()),
             AaCode(() =>
             {
                 if (removeFromChildren)

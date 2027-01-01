@@ -83,19 +83,19 @@ public partial class MyListItem : IMyRadio
                     ModAnimation.AaColor(RectBack, Border.BackgroundProperty,
                         isMouseDown ? "ColorBrush6" : "ColorBrushBg1", time),
                     ModAnimation.AaOpacity(RectBack, 1d - RectBack.Opacity, time,
-                        ease: new ModAnimation.AniEaseOutFluent())
+                        ease: new ModAnimation.AniEaseOutCubic())
                 });
                 if (IsScaleAnimationEnabled)
                 {
                     ani.Add(ModAnimation.AaScaleTransform(RectBack,
                         1d - ((ScaleTransform)RectBack.RenderTransform).ScaleX, (int)Math.Round(time * 1.6d),
-                        ease: new ModAnimation.AniEaseOutFluent()));
+                        ease: new ModAnimation.AniEaseOutCubic()));
                     if (isMouseDown)
                         ani.Add(ModAnimation.AaScaleTransform(this, 0.98d - ((ScaleTransform)RenderTransform).ScaleX,
-                            (int)Math.Round(time * 0.9d), ease: new ModAnimation.AniEaseOutFluent()));
+                            (int)Math.Round(time * 0.9d), ease: new ModAnimation.AniEaseOutCubic()));
                     else
                         ani.Add(ModAnimation.AaScaleTransform(this, 1d - ((ScaleTransform)RenderTransform).ScaleX,
-                            (int)Math.Round(time * 1.2d), ease: new ModAnimation.AniEaseOutFluent()));
+                            (int)Math.Round(time * 1.2d), ease: new ModAnimation.AniEaseOutCubic()));
                 }
             }
             else
@@ -116,10 +116,10 @@ public partial class MyListItem : IMyRadio
                         ModAnimation.AaColor(RectBack, Border.BackgroundProperty,
                             isMouseDown ? "ColorBrush6" : "ColorBrush7", time),
                         ModAnimation.AaScaleTransform(this, 1d - ((ScaleTransform)RenderTransform).ScaleX, time * 3,
-                            ease: new ModAnimation.AniEaseOutFluent()),
+                            ease: new ModAnimation.AniEaseOutCubic()),
                         ModAnimation.AaScaleTransform(RectBack,
                             0.996d - ((ScaleTransform)RectBack.RenderTransform).ScaleX, time,
-                            ease: new ModAnimation.AniEaseOutFluent()),
+                            ease: new ModAnimation.AniEaseOutCubic()),
                         ModAnimation.AaScaleTransform(RectBack, -0.246d, 1, after: true)
                     });
             }
@@ -923,7 +923,7 @@ public partial class MyListItem : IMyRadio
                             i => scale.ScaleY = Math.Max(0d, scale.ScaleY + (double)i),
                             -scale.ScaleY,
                             120,
-                            ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)
+                            ease: new ModAnimation.AniEaseInCubic()
                         ));
                         anim.Add(ModAnimation.AaOpacity(rectCheck, -rectCheck.Opacity, 70, 40));
                     }
