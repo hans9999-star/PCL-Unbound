@@ -1453,11 +1453,17 @@ public static class ModComp
                 : RawName;
 
         /// <summary>
-        ///     中文描述。若为 Nothing 则没有。
+        ///     中文描述。若为 null 则没有译文。
         /// </summary>
-        public Task<string> ChineseDescription => GetChineseDescriptionAsync();
+        public Task<string?> ChineseDescription => GetChineseDescriptionAsync();
 
-        private async Task<string> GetChineseDescriptionAsync()
+        /// <summary>
+        ///     静默获取中文描述，失败或无译文时只记日志、不弹窗。<br/>
+        ///     分支说明：用于详情页打开时自动翻译，避免每个资源都弹「无译文」对话框。
+        /// </summary>
+        public Task<string?> ChineseDescriptionSilentAsync() => GetChineseDescriptionAsync(silent: true);
+
+        private async Task<string?> GetChineseDescriptionAsync(bool silent = false)
         {
             var from = FromCurseForge ? "curseforge" : "modrinth";
             var para = FromCurseForge ? "modId" : "project_id";
@@ -1486,7 +1492,8 @@ public static class ModComp
             {
                 if (ex.Message.Contains("404"))
                 {
-                    ModMain.MyMsgBox(Lang.Text("Download.Comp.Detail.DescriptionNoTranslation"), Lang.Text("Download.Comp.Detail.DescriptionTranslationFailed"), Lang.Text("Download.Comp.Detail.KnownButton"));
+                    if (!silent)
+                        ModMain.MyMsgBox(Lang.Text("Download.Comp.Detail.DescriptionNoTranslation"), Lang.Text("Download.Comp.Detail.DescriptionTranslationFailed"), Lang.Text("Download.Comp.Detail.KnownButton"));
                     return null;
                 }
 

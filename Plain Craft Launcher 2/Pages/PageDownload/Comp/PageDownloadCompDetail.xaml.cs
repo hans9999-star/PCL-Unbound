@@ -25,6 +25,7 @@ public partial class PageDownloadCompDetail
     public static Dictionary<ModComp.CompType, string> cachedFolder = new(); // 仅在本次缓存的下载文件夹
     private MyCompItem _compItem;
     private bool _isFirstInit = true;
+    private bool _autoTranslateStarted;
 
     private void Init()
     {
@@ -56,7 +57,36 @@ public partial class PageDownloadCompDetail
             : Visibility.Collapsed;
         RefreshFavoriteButton();
 
+        // 中文环境下自动翻译简介，无需手动点击「翻译简介」
+        if (Lang.IsChineseMainland)
+            _ = AutoTranslateDescriptionAsync();
+
         ModAnimation.AniEndControl();
+    }
+
+    /// <summary>
+    ///     自动翻译当前资源的简介，并替换详情卡片上显示的描述。<br/>
+    ///     分支说明：仅简体中文环境下触发；译文会缓存到本地，再次打开时直接命中缓存，
+    ///     无译文时保持原文，不弹窗打扰。
+    /// </summary>
+    private async Task AutoTranslateDescriptionAsync()
+    {
+        if (_autoTranslateStarted) return;
+        _autoTranslateStarted = true;
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(_project.Description)) return;
+
+            HintService.Hint(Lang.Text("Download.Comp.Detail.DescriptionTranslating", _project.TranslatedName));
+            var chinese = await _project.ChineseDescriptionSilentAsync().ConfigureAwait(true);
+            if (!string.IsNullOrWhiteSpace(chinese) && _compItem is not null)
+                _compItem.Description = chinese;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "自动翻译资源简介失败", ModBase.LogLevel.Developer);
+        }
     }
 
     // 整合包安装

@@ -366,7 +366,13 @@ public partial class PageDownloadBedrock
                 url = await ModBedrockUwpResolve.ResolveDownloadUrlAsync(version.UpdateId) ?? "";
                 if (string.IsNullOrEmpty(url))
                 {
-                    HintService.Hint(Lang.Text("Bedrock.Install.ResolveFailed"));
+                    // 分支说明：Beta（预览测试版）需要微软账户令牌，匿名 FE3 解析必然失败，
+                    // 给出明确的提示而不是笼统的「无法解析」。
+                    HintService.Hint(
+                        version.IsUwpBeta
+                            ? Lang.Text("Bedrock.Install.BetaRequiresAccount")
+                            : Lang.Text("Bedrock.Install.ResolveFailed"),
+                        HintType.Error);
                     BtnStart.IsEnabled = _selectedMode is not null;
                     return;
                 }

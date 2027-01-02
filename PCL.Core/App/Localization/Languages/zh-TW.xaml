@@ -2213,6 +2213,7 @@
     <sys:String x:Key="Bedrock.Install.Cached">已快取，直接安裝</sys:String>
     <sys:String x:Key="Bedrock.Install.Resolving">正在解析下載連結……</sys:String>
     <sys:String x:Key="Bedrock.Install.ResolveFailed">無法解析該版本的下載連結</sys:String>
+    <sys:String x:Key="Bedrock.Install.BetaRequiresAccount">這是 Beta 預覽測試版，需要登入微軟帳戶後才能解析並下載，請先在啟動器中登入微軟帳戶再試。</sys:String>
     <sys:String x:Key="Bedrock.Loose.Title">安裝為獨立實例</sys:String>
     <sys:String x:Key="Bedrock.Loose.Confirm">將把 %s 解包到獨立資料夾，改寫為獨立套件身分後以鬆散檔案註冊安裝。這樣可與現有的基岩版版本共存、互不影響，需要開發者模式。繼續嗎？</sys:String>
     <sys:String x:Key="Bedrock.Loose.Extracting">正在解包到實例目錄…</sys:String>

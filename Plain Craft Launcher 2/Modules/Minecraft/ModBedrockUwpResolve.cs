@@ -19,8 +19,23 @@ namespace PCL;
 /// </summary>
 internal static class ModBedrockUwpResolve
 {
+    /// <summary>
+    ///     FE3 交付服务地址。<br/>
+    ///     分支说明：必须使用 <c>/secured</c> 路径，这是 Windows 更新客户端实际使用的地址；
+    ///     不带 <c>/secured</c> 的旧地址对部分（尤其是较旧的）UWP 包会返回错误或空结果。
+    /// </summary>
     private const string UpdateEndpoint =
-        "https://fe3.delivery.mp.microsoft.com/ClientWebService/client.asmx";
+        "https://fe3.delivery.mp.microsoft.com/ClientWebService/client.asmx/secured";
+
+    /// <summary>
+    ///     设备属性。<br/>
+    ///     分支说明：FE3 的 <c>GetExtendedUpdateInfo2</c> 要求带 <c>deviceAttributes</c>，
+    ///     缺少它时部分旧版本无法返回下载链接。内容与 Windows 更新客户端一致。
+    /// </summary>
+    private const string DeviceAttributes =
+        "<deviceAttributes>E:BranchReadinessLevel=CBB&amp;OSArchitecture=AMD64&amp;App=WU&amp;" +
+        "InstallationType=Client&amp;AppVer=10.0.17134.471&amp;OSVersion=10.0.17134.472&amp;" +
+        "DeviceFamily=Windows.Desktop</deviceAttributes>";
 
     /// <summary>Windows Update 客户端的 UA，SOAP 接口认这个。</summary>
     private const string WindowsUpdateAgentUa =
@@ -64,6 +79,7 @@ internal static class ModBedrockUwpResolve
                 $"<UpdateID>{updateId}</UpdateID><RevisionNumber>1</RevisionNumber>" +
                 "</UpdateIdentity></updateIDs>" +
                 "<infoTypes><XmlUpdateFragmentType>FileUrl</XmlUpdateFragmentType></infoTypes>" +
+                DeviceAttributes +
                 "</GetExtendedUpdateInfo2></s:Body></s:Envelope>";
 
             var request = (HttpWebRequest)WebRequest.Create(UpdateEndpoint);
@@ -83,19 +99,34 @@ internal static class ModBedrockUwpResolve
             using (var reader = new StreamReader(response.GetResponseStream(), System.Text.Encoding.UTF8))
                 responseText = await reader.ReadToEndAsync().ConfigureAwait(false);
 
-            // 从响应里挑 tlu 链接（游戏本体载荷）
+            // 从响应里挑下载链：优先 tlu.dl（游戏本体载荷），退而求其次 dl.delivery 源。
+            // 分支说明：部分旧版本的响应里只有 dl.delivery.mp.microsoft.com 的链接，
+            // 只认 tlu.dl 会导致这些旧版本无法解析。
+            string? selected = null;
             foreach (Match m in Regex.Matches(responseText, "<Url>([^<]+)</Url>"))
             {
                 var url = DecodeHtmlEntities(m.Groups[1].Value.Trim());
                 if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) continue;
                 if (uri.Scheme != "http" && uri.Scheme != "https") continue;
-                if (!uri.Host.Contains("tlu.dl.delivery.mp.microsoft.com", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!uri.Host.Contains("delivery.mp.microsoft.com", StringComparison.OrdinalIgnoreCase)) continue;
 
-                ModBase.Log($"[Bedrock] Update ID 已解析出下载链：{uri.Host}");
-                return url;
+                if (uri.Host.Contains("tlu.dl.delivery.mp.microsoft.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    ModBase.Log($"[Bedrock] Update ID 已解析出下载链（tlu.dl）：{uri.Host}");
+                    return url;
+                }
+
+                selected ??= url;
             }
 
-            ModBase.Log("[Bedrock] SOAP 响应里没找到 tlu 下载链接", ModBase.LogLevel.Debug);
+            if (selected is not null)
+            {
+                var host = Uri.TryCreate(selected, UriKind.Absolute, out var u2) ? u2.Host : "";
+                ModBase.Log($"[Bedrock] Update ID 已解析出下载链（dl.delivery）：{host}");
+                return selected;
+            }
+
+            ModBase.Log("[Bedrock] SOAP 响应里没找到 delivery.mp.microsoft.com 下载链接", ModBase.LogLevel.Debug);
             return null;
         }
         catch (Exception ex)

@@ -387,6 +387,15 @@ internal static class ModBedrock
         /// </summary>
         public string UpdateId { get; init; } = "";
 
+        /// <summary>
+        ///     UWP 包类型（来自内置版本数据的第三字段）：<br/>
+        ///     0 = Release（正式版），1 = Beta（预览测试版，需微软账户令牌才能解析），2 = Preview（预览版）。
+        /// </summary>
+        public int UwpPackageType { get; init; }
+
+        /// <summary>是否为 UWP Beta 包（类型 1，匿名解析会失败，需要微软账户）。</summary>
+        public bool IsUwpBeta => Kind == "UWP" && UwpPackageType == 1;
+
         /// <summary>文件大小（字节），未知时为 -1。</summary>
         public long SizeBytes { get; init; } = -1;
 
@@ -490,13 +499,20 @@ internal static class ModBedrock
                         var uid = entry[1]?.GetValue<string>() ?? "";
                         if (string.IsNullOrEmpty(ver) || string.IsNullOrEmpty(uid)) continue;
 
+                        // 第三字段是包类型：0=Release、1=Beta、2=Preview。
+                        // Beta（1）需要微软账户令牌，匿名的 FE3 解析会失败，这里记录下来供界面提示。
+                        var pkgType = 0;
+                        if (entry.Count > 2 && entry[2] is not null)
+                            int.TryParse(entry[2]?.ToString(), out pkgType);
+
                         list.Add(new BedrockVersionInfo
                         {
                             Version = ver,
                             Kind = "UWP",
                             SubKind = "Store",
                             Date = "",
-                            UpdateId = uid
+                            UpdateId = uid,
+                            UwpPackageType = pkgType
                         });
                     }
                 }

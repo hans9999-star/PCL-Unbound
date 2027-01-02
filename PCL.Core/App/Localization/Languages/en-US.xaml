@@ -2260,6 +2260,7 @@
     <sys:String x:Key="Bedrock.Install.Cached">Already cached, installing directly</sys:String>
     <sys:String x:Key="Bedrock.Install.Resolving">Resolving download link…</sys:String>
     <sys:String x:Key="Bedrock.Install.ResolveFailed">Could not resolve the download link for this version</sys:String>
+    <sys:String x:Key="Bedrock.Install.BetaRequiresAccount">This is a Beta preview build. It requires a signed-in Microsoft account to resolve and download. Sign in to your Microsoft account in the launcher first.</sys:String>
     <sys:String x:Key="Bedrock.Loose.Title">Install as Separate Instance</sys:String>
     <sys:String x:Key="Bedrock.Loose.Confirm">This will extract %s into a separate folder, rewrite it as an independent package identity, and register it via loose file registration. This allows coexisting with existing Bedrock versions without affecting them, and requires Developer Mode. Continue?</sys:String>
     <sys:String x:Key="Bedrock.Loose.Extracting">Extracting to instance folder...</sys:String>
